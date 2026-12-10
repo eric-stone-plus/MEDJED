@@ -1,0 +1,53 @@
+{
+  "id": "R-BOOT-DETECT-001",
+  "name": "Technical detection (JWT exposure / GraphQL endpoints)",
+  "category": "scan",
+  "when": {
+    "all": [
+      {
+        "fact": "url",
+        "op": "matches",
+        "value": "^https?://"
+      },
+      {
+        "fact": "status",
+        "op": "in",
+        "value": [
+          200,
+          201,
+          204,
+          301,
+          302,
+          307
+        ]
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Live-endpoint detection (jwt-token / graphql-detect, three requests)",
+    "actions": [
+      {
+        "instrument": "recon-nuclei",
+        "kind": "scan",
+        "params": {
+          "ids": "jwt-token,graphql-detect,graphiql-detect",
+          "rate_limit": 2,
+          "concurrency": 1,
+          "bulk_size": 2,
+          "timeout": 10,
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "{url}",
+        "timeout": 300,
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": null,
+    "priority": {
+      "impact": 0.35,
+      "cost": 0.4
+    }
+  }
+}

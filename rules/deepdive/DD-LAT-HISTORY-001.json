@@ -1,0 +1,49 @@
+{
+  "id": "DD-LAT-HISTORY-001",
+  "name": "read shell history from the parent session",
+  "phase": "lateral",
+  "severity": "low",
+  "tags": [
+    "lateral",
+    "history",
+    "recon"
+  ],
+  "oracle": "at least one non-empty history line is returned",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "session.privilege",
+        "op": "eq",
+        "value": "root"
+      },
+      {
+        "fact": "route.proven",
+        "op": "eq",
+        "value": true
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-enum",
+      "kind": "credential",
+      "target": "{session.host}",
+      "params": {
+        "path": "{session.path}",
+        "command": "cat /root/.bash_history /home/*/.bash_history 2>/dev/null",
+        "timeout": 10
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "history",
+      "from": "stdout",
+      "regex": "(?m)^(?P<line>\\S.*)$",
+      "all": true
+    }
+  ],
+  "emit": {},
+  "node": null
+}

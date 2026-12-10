@@ -1,0 +1,9 @@
+{
+  "name": "nikto",
+  "kinds": ["scan", "verify"],
+  "reversibility": "read",
+  "params": {
+    "maxtime": {"kind": "int", "flag": "-maxtime"}
+  },
+  "argv": ["nikto", "-h", "{url}", "-nointeractive", "{maxtime}"]
+}

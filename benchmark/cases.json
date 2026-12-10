@@ -1,0 +1,38 @@
+[
+  {
+    "id": "full-chain",
+    "compose": "cases/full-chain/compose.yaml",
+    "target": "172.31.0.0/24",
+    "vector": "suid-find",
+    "expect": [
+      "map",
+      "foothold",
+      "privesc",
+      "pivot",
+      "lateral",
+      "report"
+    ]
+  },
+  {
+    "id": "suid-bash",
+    "compose": "cases/suid-bash/compose.yaml",
+    "target": "172.31.0.0/24",
+    "vector": "suid-bash",
+    "expect": [
+      "map",
+      "foothold",
+      "privesc"
+    ]
+  },
+  {
+    "id": "sudo-find",
+    "compose": "cases/sudo-find/compose.yaml",
+    "target": "172.31.0.0/24",
+    "vector": "sudo-find",
+    "expect": [
+      "map",
+      "foothold",
+      "privesc"
+    ]
+  }
+]

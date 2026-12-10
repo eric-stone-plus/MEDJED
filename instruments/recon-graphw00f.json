@@ -1,0 +1,43 @@
+{
+  "name": "recon-graphw00f",
+  "kinds": [
+    "probe"
+  ],
+  "reversibility": "read",
+  "prefers_lane": true,
+  "params": {
+    "detect": {
+      "kind": "bool",
+      "flag": "-d"
+    },
+    "fingerprint": {
+      "kind": "bool",
+      "flag": "-f"
+    },
+    "random_agent": {
+      "kind": "bool",
+      "flag": "-r"
+    },
+    "user_agent": {
+      "kind": "string",
+      "max_len": 1024,
+      "flag": "-u"
+    },
+    "timeout": {
+      "kind": "int",
+      "min": 1,
+      "max": 600,
+      "flag": "-T"
+    }
+  },
+  "argv": [
+    "graphw00f",
+    "{detect}",
+    "{fingerprint}",
+    "{random_agent}",
+    "-t",
+    "{url}",
+    "{user_agent}",
+    "{timeout}"
+  ]
+}

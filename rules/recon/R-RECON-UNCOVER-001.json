@@ -1,0 +1,43 @@
+{
+  "id": "R-RECON-UNCOVER-001",
+  "name": "Provider-indexed attack surface (uncover)",
+  "category": "context",
+  "when": {
+    "all": [
+      {
+        "fact": "url",
+        "op": "matches",
+        "value": "^https?://"
+      },
+      {
+        "fact": "domain_enumerated",
+        "op": "eq",
+        "value": false
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Providers index hosts and ports that DNS enumeration never returns",
+    "actions": [
+      {
+        "instrument": "recon-uncover",
+        "kind": "probe",
+        "params": {
+          "query": "domain=\"{domain}\"",
+          "rate_limit": 5,
+          "limit": 50
+        },
+        "target": "{host}",
+        "timeout": 300,
+        "requires": [
+          "domain"
+        ]
+      }
+    ],
+    "on_hit_class": null,
+    "priority": {
+      "impact": 0.45,
+      "cost": 0.25
+    }
+  }
+}

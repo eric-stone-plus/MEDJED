@@ -1,0 +1,8 @@
+{
+  "name": "dd-nmap-services",
+  "kinds": ["scan"],
+  "reversibility": "read",
+  "prefers_lane": false,
+  "params": {},
+  "argv": ["nmap", "-sT", "-Pn", "-sV", "--top-ports", "100", "-oX", "-", "{target}"]
+}

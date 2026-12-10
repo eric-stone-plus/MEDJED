@@ -1,0 +1,54 @@
+{
+  "id": "R-RECON-SUB-001",
+  "name": "Subdomain enumeration (subfinder + passive amass)",
+  "category": "context",
+  "when": {
+    "all": [
+      {
+        "fact": "url",
+        "op": "matches",
+        "value": "^https?://"
+      },
+      {
+        "fact": "domain_subdomains_enumerated",
+        "op": "eq",
+        "value": false
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Subdomain enumeration expands the attack surface",
+    "actions": [
+      {
+        "instrument": "recon-subfinder",
+        "kind": "probe",
+        "params": {
+          "domain": "{domain}"
+        },
+        "target": "{host}",
+        "requires": [
+          "domain"
+        ]
+      },
+      {
+        "instrument": "recon-amass",
+        "kind": "probe",
+        "params": {
+          "passive": true,
+          "timeout": 3,
+          "domain": "{domain}"
+        },
+        "target": "{host}",
+        "timeout": 420,
+        "requires": [
+          "domain"
+        ]
+      }
+    ],
+    "on_hit_class": null,
+    "priority": {
+      "impact": 0.45,
+      "cost": 0.35
+    }
+  }
+}

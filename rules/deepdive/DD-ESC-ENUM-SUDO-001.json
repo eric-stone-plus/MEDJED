@@ -1,0 +1,52 @@
+{
+  "id": "DD-ESC-ENUM-SUDO-001",
+  "name": "enumerate sudo commands through the session",
+  "phase": "escalate",
+  "severity": "medium",
+  "tags": [
+    "escalate",
+    "enum",
+    "sudo"
+  ],
+  "oracle": "sudo -n -l returns at least one absolute command path",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "session.privilege",
+        "op": "eq",
+        "value": "user"
+      },
+      {
+        "fact": "host.sudo",
+        "op": "exists",
+        "value": false
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-sudo",
+      "kind": "probe",
+      "target": "{session.host}",
+      "params": {
+        "path": "{session.path}",
+        "timeout": 10
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "sudo_lines",
+      "from": "stdout",
+      "regex": "(?m)^\\s*\\([^)]*\\)\\s+[^:]*:\\s*(?P<path>/[^\\s,]+)",
+      "all": true
+    }
+  ],
+  "emit": {
+    "host": {
+      "sudo": "{path}"
+    }
+  },
+  "node": null
+}

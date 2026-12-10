@@ -1,0 +1,14 @@
+{
+  "name": "nxc",
+  "kinds": ["probe", "credential", "lateral"],
+  "reversibility": "write",
+  "params": {
+    "protocol": {"kind": "enum", "values": ["smb", "ldap", "winrm", "ssh", "ftp", "rdp", "mssql", "wmi"], "required": true},
+    "username": {"kind": "string", "max_len": 128, "flag": "-u"},
+    "password": {"kind": "string", "max_len": 256, "flag": "-p"},
+    "hash": {"kind": "string", "max_len": 512, "flag": "-H"},
+    "domain": {"kind": "string", "max_len": 253, "flag": "-d"},
+    "command": {"kind": "string", "max_len": 512, "flag": "-x"}
+  },
+  "argv": ["nxc", "{protocol}", "{target}", "{username}", "{password}", "{hash}", "{domain}", "{command}"]
+}

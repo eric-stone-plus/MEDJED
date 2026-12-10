@@ -1,0 +1,57 @@
+{
+  "id": "DD-ACC-CMDI-ID-001",
+  "name": "command injection confirms a nobody shell",
+  "phase": "access",
+  "severity": "critical",
+  "tags": [
+    "access",
+    "http",
+    "cmdi",
+    "rce",
+    "foothold"
+  ],
+  "oracle": "stdout contains a uid=... identity from cmd=id",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "service.banner",
+        "op": "contains",
+        "value": "cmdi"
+      },
+      {
+        "fact": "service.port",
+        "op": "eq",
+        "value": 8080
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-id",
+      "kind": "exploit",
+      "target": "{host}",
+      "params": {
+        "path": "/exec",
+        "timeout": 8
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "identity",
+      "from": "stdout",
+      "regex": "uid=(?P<uid>\\d+)\\((?P<user>[^)]+)\\)"
+    }
+  ],
+  "emit": {
+    "session": {
+      "user": "{user}",
+      "uid": "{uid}",
+      "privilege": "user",
+      "transport": "http",
+      "path": "/exec"
+    }
+  },
+  "node": "foothold"
+}

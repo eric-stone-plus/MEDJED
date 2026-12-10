@@ -1,0 +1,10 @@
+{
+  "name": "rustscan",
+  "kinds": ["scan"],
+  "reversibility": "read",
+  "params": {
+    "ports": {"kind": "string", "max_len": 128, "flag": "-p"},
+    "batch": {"kind": "string", "max_len": 16, "flag": "-b"}
+  },
+  "argv": ["rustscan", "-a", "{target}", "{ports}", "{batch}", "--ulimit", "5000", "-g"]
+}

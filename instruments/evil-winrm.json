@@ -1,0 +1,12 @@
+{
+  "name": "evil-winrm",
+  "kinds": ["lateral"],
+  "reversibility": "write",
+  "params": {
+    "username": {"kind": "string", "max_len": 128, "flag": "-u", "required": true},
+    "password": {"kind": "string", "max_len": 256, "flag": "-p"},
+    "hash": {"kind": "string", "max_len": 512, "flag": "-H"},
+    "command": {"kind": "string", "max_len": 512, "flag": "-c"}
+  },
+  "argv": ["evil-winrm", "-i", "{target}", "-u", "{username}", "-p", "{password}", "-H", "{hash}", "-c", "{command}"]
+}

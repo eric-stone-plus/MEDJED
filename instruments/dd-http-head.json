@@ -1,0 +1,11 @@
+{
+  "name": "dd-http-head",
+  "kinds": ["probe"],
+  "reversibility": "read",
+  "prefers_lane": false,
+  "params": {
+    "timeout": {"kind": "int", "min": 1, "max": 86400, "flag": "--max-time"},
+    "path": {"kind": "string", "max_len": 1024}
+  },
+  "argv": ["curl", "-sS", "-D", "-", "-o", "/dev/null", "{timeout}", "{url}"]
+}

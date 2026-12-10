@@ -1,0 +1,66 @@
+{
+  "name": "recon-wpscan",
+  "kinds": [
+    "scan",
+    "verify"
+  ],
+  "reversibility": "read",
+  "prefers_lane": true,
+  "params": {
+    "enumerate": {
+      "kind": "string",
+      "max_len": 128,
+      "flag": "--enumerate"
+    },
+    "user_agent": {
+      "kind": "string",
+      "max_len": 1024,
+      "flag": "--user-agent"
+    },
+    "format": {
+      "kind": "enum",
+      "values": [
+        "json",
+        "cli"
+      ],
+      "flag": "--format"
+    },
+    "max_threads": {
+      "kind": "int",
+      "min": 1,
+      "max": 32,
+      "flag": "--max-threads"
+    },
+    "throttle": {
+      "kind": "int",
+      "min": 0,
+      "max": 60000,
+      "flag": "--throttle"
+    },
+    "no_banner": {
+      "kind": "bool",
+      "flag": "--no-banner"
+    },
+    "no_update": {
+      "kind": "bool",
+      "flag": "--no-update"
+    },
+    "disable_tls_checks": {
+      "kind": "bool",
+      "flag": "--disable-tls-checks"
+    }
+  },
+  "argv": [
+    "wpscan",
+    "--url",
+    "{url}",
+    "{enumerate}",
+    "{user_agent}",
+    "{format}",
+    "{max_threads}",
+    "{throttle}",
+    "{no_banner}",
+    "{no_update}",
+    "{disable_tls_checks}"
+  ]
+}

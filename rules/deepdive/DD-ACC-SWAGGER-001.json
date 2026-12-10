@@ -1,0 +1,51 @@
+{
+  "id": "DD-ACC-SWAGGER-001",
+  "name": "Swagger UI exposed",
+  "phase": "access",
+  "severity": "medium",
+  "tags": [
+    "access",
+    "http",
+    "declarative"
+  ],
+  "oracle": "the probe for /swagger-ui/index.html returns its marker",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "service.port",
+        "op": "eq",
+        "value": 80
+      },
+      {
+        "fact": "service.headed",
+        "op": "eq",
+        "value": true
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-head",
+      "kind": "probe",
+      "target": "{host}",
+      "params": {
+        "path": "/swagger-ui/index.html",
+        "timeout": 8
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "marker",
+      "from": "stdout",
+      "regex": "(?i)swagger ui|swagger-ui"
+    }
+  ],
+  "emit": {
+    "service": {
+      "banner": "swagger"
+    }
+  },
+  "node": null
+}

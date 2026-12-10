@@ -1,0 +1,11 @@
+{
+  "name": "smbclient",
+  "kinds": ["probe", "credential"],
+  "reversibility": "read",
+  "params": {
+    "username": {"kind": "string", "max_len": 128, "flag": "-U"},
+    "password": {"kind": "string", "max_len": 256, "flag": "--password"},
+    "domain": {"kind": "string", "max_len": 253, "flag": "-W"}
+  },
+  "argv": ["smbclient", "-L", "{target}", "-U", "{username}", "--password", "{password}", "-W", "{domain}", "-m", "SMB3"]
+}

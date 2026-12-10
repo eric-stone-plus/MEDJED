@@ -1,0 +1,51 @@
+{
+  "id": "DD-MAP-HTTP-HEAD-001",
+  "name": "HTTP banner on a port-80 service",
+  "phase": "map",
+  "severity": "info",
+  "tags": [
+    "map",
+    "http",
+    "banner"
+  ],
+  "oracle": "an HTTP response header block is returned",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "service.port",
+        "op": "eq",
+        "value": 80
+      },
+      {
+        "fact": "service.headed",
+        "op": "eq",
+        "value": false
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-head",
+      "kind": "probe",
+      "target": "{host}",
+      "params": {
+        "path": "/",
+        "timeout": 8
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "server_header",
+      "from": "stdout",
+      "regex": "(?im)^server:\\s*(?P<server>[^\\r\\n]+)"
+    }
+  ],
+  "emit": {
+    "service": {
+      "banner": "{server}"
+    }
+  },
+  "node": null
+}

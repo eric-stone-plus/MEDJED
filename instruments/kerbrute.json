@@ -1,0 +1,12 @@
+{
+  "name": "kerbrute",
+  "kinds": ["credential"],
+  "reversibility": "write",
+  "params": {
+    "domain": {"kind": "string", "max_len": 253, "flag": "-d", "required": true},
+    "userlist": {"kind": "string", "max_len": 256, "required": true},
+    "password": {"kind": "string", "max_len": 256},
+    "user": {"kind": "string", "max_len": 128}
+  },
+  "argv": ["kerbrute", "passwordspray", "-d", "{domain}", "--dc", "{target}", "{userlist}", "{password}", "{user}"]
+}

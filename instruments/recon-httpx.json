@@ -1,0 +1,50 @@
+{
+  "name": "recon-httpx",
+  "kinds": [
+    "probe"
+  ],
+  "reversibility": "read",
+  "prefers_lane": true,
+  "params": {
+    "status_code": {
+      "kind": "bool",
+      "flag": "-status-code"
+    },
+    "tech_detect": {
+      "kind": "bool",
+      "flag": "-tech-detect"
+    },
+    "http2": {
+      "kind": "bool",
+      "flag": "-http2"
+    },
+    "json": {
+      "kind": "bool",
+      "flag": "-json"
+    },
+    "timeout": {
+      "kind": "int",
+      "min": 1,
+      "max": 600,
+      "flag": "-timeout"
+    },
+    "headers": {
+      "kind": "lines",
+      "max_len": 8192,
+      "flag": "-H"
+    }
+  },
+  "argv": [
+    "httpx",
+    "-silent",
+    "-no-color",
+    "{status_code}",
+    "{tech_detect}",
+    "{http2}",
+    "{json}",
+    "{timeout}",
+    "{headers}",
+    "-u",
+    "{url}"
+  ]
+}

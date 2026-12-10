@@ -1,0 +1,53 @@
+{
+  "id": "DD-PIVOT-FIBTRIE-001",
+  "name": "addresses from /proc/net/fib_trie",
+  "phase": "pivot",
+  "severity": "high",
+  "tags": [
+    "pivot",
+    "enum",
+    "route"
+  ],
+  "oracle": "at least one IPv4 address is returned from the rooted session",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "session.privilege",
+        "op": "eq",
+        "value": "root"
+      },
+      {
+        "fact": "route.cidr",
+        "op": "exists",
+        "value": false
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-enum",
+      "kind": "lateral",
+      "target": "{session.host}",
+      "params": {
+        "path": "{session.path}",
+        "command": "cat /proc/net/fib_trie",
+        "timeout": 10
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "address",
+      "from": "stdout",
+      "regex": "(?P<address>(?:\\d{1,3}\\.){3}\\d{1,3})",
+      "all": true
+    }
+  ],
+  "emit": {
+    "route": {
+      "cidr": "{address}/24"
+    }
+  },
+  "node": null
+}

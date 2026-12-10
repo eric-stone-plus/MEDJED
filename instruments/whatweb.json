@@ -1,0 +1,9 @@
+{
+  "name": "whatweb",
+  "kinds": ["probe"],
+  "reversibility": "read",
+  "params": {
+    "aggression": {"kind": "enum", "values": ["1", "3"], "flag": "-a"}
+  },
+  "argv": ["whatweb", "--no-color", "{aggression}", "{url}"]
+}

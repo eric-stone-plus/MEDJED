@@ -1,0 +1,38 @@
+{
+  "id": "R-VULN-LFI-001",
+  "name": "LFI post-verification escalation",
+  "category": "vuln",
+  "when": {
+    "all": [
+      {
+        "fact": "class",
+        "op": "contains",
+        "value": "lfi"
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Read a sensitive file through LFI",
+    "actions": [
+      {
+        "instrument": "recon-curl",
+        "kind": "verify",
+        "params": {
+          "timeout": 10,
+          "headers": "User-Agent: {ua}",
+          "get": true,
+          "data": "file=/proc/self/environ"
+        },
+        "target": "{url}",
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": "lfi.rce",
+    "priority": {
+      "impact": 0.75,
+      "cost": 0.15
+    }
+  }
+}

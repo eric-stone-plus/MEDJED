@@ -1,0 +1,36 @@
+{
+  "id": "R-CTX-CLOUD-001",
+  "name": "Cloud environment",
+  "category": "context",
+  "when": {
+    "all": [
+      {
+        "fact": "cloud",
+        "op": "eq",
+        "value": true
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Probe reachability of cloud metadata endpoints",
+    "actions": [
+      {
+        "instrument": "recon-curl",
+        "kind": "probe",
+        "params": {
+          "timeout": 5,
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "http://169.254.169.254/latest/meta-data/",
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": "cloud.imds",
+    "priority": {
+      "impact": 0.6,
+      "cost": 0.1
+    }
+  }
+}

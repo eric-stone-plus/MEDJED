@@ -1,0 +1,37 @@
+{
+  "name": "recon-arjun",
+  "kinds": [
+    "scan"
+  ],
+  "reversibility": "read",
+  "prefers_lane": true,
+  "params": {
+    "headers": {
+      "kind": "string",
+      "max_len": 4096,
+      "flag": "--headers"
+    },
+    "method": {
+      "kind": "enum",
+      "values": [
+        "GET",
+        "POST"
+      ],
+      "flag": "-m"
+    },
+    "delay": {
+      "kind": "int",
+      "min": 0,
+      "max": 60,
+      "flag": "--delay"
+    }
+  },
+  "argv": [
+    "arjun",
+    "-u",
+    "{url}",
+    "{headers}",
+    "{method}",
+    "{delay}"
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "DD-ACC-GIT-001",
+  "name": "exposed git directory",
+  "phase": "access",
+  "severity": "medium",
+  "tags": [
+    "access",
+    "http",
+    "declarative"
+  ],
+  "oracle": "the probe for /.git/HEAD returns its marker",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "service.port",
+        "op": "eq",
+        "value": 80
+      },
+      {
+        "fact": "service.headed",
+        "op": "eq",
+        "value": true
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-head",
+      "kind": "probe",
+      "target": "{host}",
+      "params": {
+        "path": "/.git/HEAD",
+        "timeout": 8
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "marker",
+      "from": "stdout",
+      "regex": "ref:\\s+refs/"
+    }
+  ],
+  "emit": {
+    "service": {
+      "banner": "exposed-git"
+    }
+  },
+  "node": null
+}

@@ -1,0 +1,56 @@
+{
+  "id": "R-SCAN-VSPHERE-UI-001",
+  "name": "vSphere Client / ESXi Host Client UI exposure (/ui/)",
+  "category": "scan",
+  "when": {
+    "all": [
+      {
+        "fact": "url",
+        "op": "matches",
+        "value": "^https://[^/?#:]+(?::[0-9]+)?/ui(?:/|$|\\?|#)"
+      },
+      {
+        "fact": "status",
+        "op": "in",
+        "value": [
+          200,
+          201,
+          204,
+          301,
+          302,
+          307,
+          401,
+          403,
+          405
+        ]
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "A vSphere management-plane web UI answers at /ui/ on this host (vCenter's vSphere Client and the ESXi Host Client share this path): one fingerprint pass against the host root - the templates request /ui/#/login and /sdk/ themselves, so the probe is anchored at the authority and never at the discovered path; a hit is an exposed management plane to triage, never an exploit",
+    "actions": [
+      {
+        "instrument": "recon-nuclei",
+        "kind": "scan",
+        "params": {
+          "ids": "esxi-system,vmware-detect",
+          "rate_limit": 2,
+          "concurrency": 1,
+          "bulk_size": 2,
+          "timeout": 10,
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "https://{host}:{port}/",
+        "timeout": 300,
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": null,
+    "priority": {
+      "impact": 0.9,
+      "cost": 0.2
+    }
+  }
+}

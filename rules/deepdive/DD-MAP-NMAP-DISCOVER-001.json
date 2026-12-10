@@ -1,0 +1,35 @@
+{
+  "id": "DD-MAP-NMAP-DISCOVER-001",
+  "name": "nmap host discovery on one candidate",
+  "phase": "map",
+  "severity": "info",
+  "tags": [
+    "map",
+    "nmap",
+    "discover"
+  ],
+  "oracle": "nmap reports the candidate up with an address",
+  "references": [],
+  "when": {
+    "fact": "host.scanned",
+    "op": "eq",
+    "value": false
+  },
+  "actions": [
+    {
+      "instrument": "dd-nmap-discover",
+      "kind": "scan",
+      "target": "{host}"
+    }
+  ],
+  "extract": [
+    {
+      "name": "hosts",
+      "from": "stdout",
+      "regex": "<host\\b",
+      "all": true
+    }
+  ],
+  "emit": {},
+  "node": null
+}

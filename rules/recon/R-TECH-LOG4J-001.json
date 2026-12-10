@@ -1,0 +1,41 @@
+{
+  "id": "R-TECH-LOG4J-001",
+  "name": "Java technology stack",
+  "category": "tech",
+  "when": {
+    "all": [
+      {
+        "fact": "tech",
+        "op": "contains",
+        "value": "java"
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Targeted Log4Shell detection",
+    "actions": [
+      {
+        "instrument": "recon-nuclei",
+        "kind": "scan",
+        "params": {
+          "tags": "log4j,rce",
+          "severity": "critical",
+          "rate_limit": 5,
+          "concurrency": 2,
+          "bulk_size": 5,
+          "timeout": 10,
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "{url}",
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": "cve",
+    "priority": {
+      "impact": 0.95,
+      "cost": 0.1
+    }
+  }
+}

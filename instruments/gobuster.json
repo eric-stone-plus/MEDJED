@@ -1,0 +1,9 @@
+{
+  "name": "gobuster",
+  "kinds": ["scan"],
+  "reversibility": "read",
+  "params": {
+    "wordlist": {"kind": "string", "max_len": 256, "flag": "-w", "required": true}
+  },
+  "argv": ["gobuster", "dir", "-u", "{url}", "{wordlist}", "-q"]
+}

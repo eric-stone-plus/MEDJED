@@ -1,0 +1,59 @@
+{
+  "id": "R-RECON-NMAP-001",
+  "name": "Nmap service and port fingerprinting (Kali container, once per host)",
+  "category": "context",
+  "when": {
+    "all": [
+      {
+        "fact": "url",
+        "op": "matches",
+        "value": "^https?://"
+      },
+      {
+        "fact": "status",
+        "op": "in",
+        "value": [
+          200,
+          201,
+          204,
+          301,
+          302,
+          307,
+          401,
+          403,
+          405
+        ]
+      },
+      {
+        "fact": "host_nmapped",
+        "op": "eq",
+        "value": false
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Low-rate nmap -sV service enumeration (containerized; T4 textbook signature downgraded)",
+    "actions": [
+      {
+        "instrument": "recon-nmap",
+        "kind": "scan",
+        "params": {
+          "top_ports": 100,
+          "service": true,
+          "version_intensity": 2,
+          "timing": 2,
+          "no_ping": true,
+          "max_rate": 30,
+          "scan_delay": "500ms",
+          "host_timeout": "180s"
+        },
+        "target": "{host}"
+      }
+    ],
+    "on_hit_class": null,
+    "priority": {
+      "impact": 0.5,
+      "cost": 0.8
+    }
+  }
+}

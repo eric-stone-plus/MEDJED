@@ -1,0 +1,51 @@
+name: smoke
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: kernel/go.mod
+          cache-dependency-path: kernel/go.sum
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: sandbox
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - name: check
+        run: make check
+      - name: build
+        run: make build
+      - name: smoke
+        run: |
+          ./bin/medjed version
+          ./bin/medjed --help
+          ./bin/medjed deepdive templates
+          ./bin/medjed proxy --help
+
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: refuse private paths and secret-shaped strings
+        run: |
+          set -euo pipefail
+          if grep -rInE \
+            --exclude-dir=.git \
+            --include='*.md' --include='*.go' --include='*.py' \
+            --include='*.json' --include='*.sh' --include='*.yml' --include='*.yaml' \
+            '/home/[A-Za-z0-9._-]+/|private-archive|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}' \
+            .; then
+            echo "private path or secret-shaped string found" >&2
+            exit 1
+          fi

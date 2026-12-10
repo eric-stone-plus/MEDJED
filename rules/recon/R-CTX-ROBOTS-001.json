@@ -1,0 +1,56 @@
+{
+  "id": "R-CTX-ROBOTS-001",
+  "name": "robots.txt reconnaissance (once per host, before fuzzing or crawling)",
+  "category": "context",
+  "when": {
+    "all": [
+      {
+        "fact": "url",
+        "op": "matches",
+        "value": "^https?://"
+      },
+      {
+        "fact": "status",
+        "op": "in",
+        "value": [
+          200,
+          201,
+          204,
+          301,
+          302,
+          308,
+          401,
+          403,
+          405
+        ]
+      },
+      {
+        "fact": "robots_checked",
+        "op": "eq",
+        "value": false
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Capture robots.txt Disallow traps and Crawl-delay facts (source for the canary deny list)",
+    "actions": [
+      {
+        "instrument": "recon-curl",
+        "kind": "probe",
+        "params": {
+          "timeout": 8,
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "{url}/robots.txt",
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": null,
+    "priority": {
+      "impact": 0.2,
+      "cost": 0.1
+    }
+  }
+}

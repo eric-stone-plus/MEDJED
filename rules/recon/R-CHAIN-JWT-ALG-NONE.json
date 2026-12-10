@@ -1,0 +1,49 @@
+{
+  "id": "R-CHAIN-JWT-ALG-NONE",
+  "name": "JWT → alg none → bypass",
+  "category": "chain",
+  "when": {
+    "all": [
+      {
+        "fact": "class",
+        "op": "contains",
+        "value": "auth.jwt"
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Test JWT alg=none bypass",
+    "actions": [
+      {
+        "instrument": "recon-jwt_tool",
+        "kind": "verify",
+        "params": {
+          "token": "{token}",
+          "mode": "a"
+        },
+        "target": "{url}",
+        "requires": [
+          "token"
+        ]
+      },
+      {
+        "instrument": "recon-curl",
+        "kind": "verify",
+        "params": {
+          "timeout": 10,
+          "headers": "Authorization: Bearer {tampered}\nUser-Agent: {ua}"
+        },
+        "target": "{url}/api/me",
+        "requires": [
+          "tampered",
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": "auth.bypass",
+    "priority": {
+      "impact": 0.8,
+      "cost": 0.2
+    }
+  }
+}

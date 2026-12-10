@@ -1,0 +1,11 @@
+{
+  "name": "ssh",
+  "kinds": ["probe", "lateral"],
+  "reversibility": "write",
+  "params": {
+    "username": {"kind": "string", "max_len": 128, "flag": "-l", "required": true},
+    "key": {"kind": "string", "max_len": 256, "flag": "-i"},
+    "command": {"kind": "string", "max_len": 512}
+  },
+  "argv": ["ssh", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=no", "-p", "{port}", "-l", "{username}", "-i", "{key}", "{target}", "{command}"]
+}

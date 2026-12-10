@@ -1,0 +1,11 @@
+{
+  "name": "john",
+  "kinds": ["credential"],
+  "reversibility": "read",
+  "params": {
+    "hashfile": {"kind": "string", "max_len": 256, "required": true},
+    "wordlist": {"kind": "string", "max_len": 256, "flag": "--wordlist"},
+    "format": {"kind": "string", "max_len": 64, "flag": "--format"}
+  },
+  "argv": ["john", "{wordlist}", "{format}", "{hashfile}"]
+}

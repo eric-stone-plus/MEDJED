@@ -1,0 +1,62 @@
+{
+  "id": "R-CTX-CRAWL-001",
+  "name": "Crawl live web assets to discover endpoints",
+  "category": "context",
+  "when": {
+    "all": [
+      {
+        "fact": "url",
+        "op": "matches",
+        "value": "^https?://"
+      },
+      {
+        "fact": "status",
+        "op": "in",
+        "value": [
+          200,
+          201,
+          204
+        ]
+      },
+      {
+        "fact": "host_crawled",
+        "op": "eq",
+        "value": false
+      },
+      {
+        "fact": "robots_checked",
+        "op": "eq",
+        "value": true
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Low-rate katana crawl for hidden endpoints and parameters (starts after robots reconnaissance)",
+    "actions": [
+      {
+        "instrument": "recon-katana",
+        "kind": "scan",
+        "params": {
+          "depth": 3,
+          "js_crawl": true,
+          "concurrency": 2,
+          "rate_limit": 2,
+          "rate_limit_minute": 60,
+          "ignore_query": true,
+          "field_scope_unanchored": true,
+          "timeout": 10,
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "{url}",
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": null,
+    "priority": {
+      "impact": 0.5,
+      "cost": 0.4
+    }
+  }
+}

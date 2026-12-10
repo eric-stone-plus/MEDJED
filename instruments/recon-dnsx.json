@@ -1,0 +1,22 @@
+{
+  "name": "recon-dnsx",
+  "kinds": [
+    "probe"
+  ],
+  "reversibility": "read",
+  "prefers_lane": false,
+  "params": {
+    "name": {
+      "kind": "string",
+      "max_len": 253,
+      "flag": "-d",
+      "required": true
+    }
+  },
+  "argv": [
+    "dnsx",
+    "-silent",
+    "-duc",
+    "{name}"
+  ]
+}

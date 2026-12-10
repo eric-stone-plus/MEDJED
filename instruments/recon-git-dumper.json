@@ -1,0 +1,47 @@
+{
+  "name": "recon-git-dumper",
+  "kinds": [
+    "scan"
+  ],
+  "reversibility": "read",
+  "prefers_lane": true,
+  "params": {
+    "user_agent": {
+      "kind": "string",
+      "max_len": 1024,
+      "flag": "-u"
+    },
+    "jobs": {
+      "kind": "int",
+      "min": 1,
+      "max": 32,
+      "flag": "-j"
+    },
+    "timeout": {
+      "kind": "int",
+      "min": 1,
+      "max": 600,
+      "flag": "-t"
+    },
+    "retries": {
+      "kind": "int",
+      "min": 0,
+      "max": 10,
+      "flag": "-r"
+    },
+    "out": {
+      "kind": "string",
+      "max_len": 4096,
+      "required": true
+    }
+  },
+  "argv": [
+    "git-dumper",
+    "{user_agent}",
+    "{jobs}",
+    "{timeout}",
+    "{retries}",
+    "{url}",
+    "{out}"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "landing-verify",
+  "kinds": ["verify"],
+  "reversibility": "read",
+  "params": {},
+  "argv": ["/bin/echo", "verify-ok"]
+}

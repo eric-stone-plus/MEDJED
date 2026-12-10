@@ -1,0 +1,65 @@
+{
+  "id": "R-VULN-HIDDEN-PARAM-001",
+  "name": "Hidden parameter to injection bridge",
+  "category": "vuln",
+  "when": {
+    "all": [
+      {
+        "fact": "class",
+        "op": "contains",
+        "value": "hidden_param"
+      },
+      {
+        "fact": "has_param",
+        "op": "eq",
+        "value": true
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Use the confirmed hidden parameter for targeted sqlmap and dalfox verification (the has_param gate guarantees a query string; append with & and render the parameter through hyp.param)",
+    "actions": [
+      {
+        "instrument": "recon-sqlmap",
+        "kind": "verify",
+        "params": {
+          "target_url": "{url}&{param}=1*",
+          "level": "2",
+          "risk": "1",
+          "technique": "BE",
+          "threads": 1,
+          "delay": 1,
+          "user_agent": "{ua}",
+          "batch": true
+        },
+        "target": "{url}",
+        "requires": [
+          "param",
+          "ua"
+        ]
+      },
+      {
+        "instrument": "recon-dalfox",
+        "kind": "verify",
+        "params": {
+          "target_url": "{url}&{param}=1",
+          "param": "{param}",
+          "skip_discovery": true,
+          "no_spinner": true,
+          "user_agent": "{ua}",
+          "delay": 2000
+        },
+        "target": "{url}",
+        "requires": [
+          "param",
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": null,
+    "priority": {
+      "impact": 0.8,
+      "cost": 0.35
+    }
+  }
+}

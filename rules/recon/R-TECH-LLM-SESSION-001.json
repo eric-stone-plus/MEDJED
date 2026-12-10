@@ -1,0 +1,56 @@
+{
+  "id": "R-TECH-LLM-SESSION-001",
+  "name": "LLM session/agent artifacts exposed on a web root (Claude Code, MCP, llms.txt)",
+  "category": "tech",
+  "when": {
+    "all": [
+      {
+        "fact": "url",
+        "op": "matches",
+        "value": "^https?://[^/]+/?$"
+      },
+      {
+        "fact": "status",
+        "op": "in",
+        "value": [
+          200,
+          201,
+          204,
+          301,
+          302,
+          307,
+          401,
+          403,
+          405
+        ]
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "A web root answered: one pass over the LLM-agent artifact paths (.claude/agents, .claude/settings.json, .mcp.json, .vscode/mcp.json, MCP endpoints, llms.txt, /.well-known/agent.json); a hit is a docroot misconfiguration exposing agent configuration and session-adjacent files",
+    "actions": [
+      {
+        "instrument": "recon-nuclei",
+        "kind": "scan",
+        "params": {
+          "ids": "claude-code-agents,claude-settings-exposure,vscode-mcp-json,exposed-mcp-server,exposed-mcp-sse-server,llms-file-enum,a2a-agent-card-enum",
+          "rate_limit": 2,
+          "concurrency": 1,
+          "bulk_size": 2,
+          "timeout": 10,
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "{url}",
+        "timeout": 300,
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": null,
+    "priority": {
+      "impact": 0.55,
+      "cost": 0.35
+    }
+  }
+}

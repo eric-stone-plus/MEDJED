@@ -1,0 +1,53 @@
+{
+  "id": "R-TECH-GRAPHW00F-001",
+  "name": "GraphQL engine fingerprint (graphw00f)",
+  "category": "tech",
+  "when": {
+    "all": [
+      {
+        "fact": "url",
+        "op": "matches",
+        "value": "^https?://"
+      },
+      {
+        "any": [
+          {
+            "fact": "tech",
+            "op": "contains",
+            "value": "graphql"
+          },
+          {
+            "fact": "class",
+            "op": "contains",
+            "value": "graphql"
+          }
+        ]
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Naming the engine behind a GraphQL endpoint decides which templates apply",
+    "actions": [
+      {
+        "instrument": "recon-graphw00f",
+        "kind": "probe",
+        "params": {
+          "detect": true,
+          "fingerprint": true,
+          "user_agent": "{ua}",
+          "timeout": 10
+        },
+        "target": "{url}",
+        "timeout": 300,
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": null,
+    "priority": {
+      "impact": 0.5,
+      "cost": 0.3
+    }
+  }
+}

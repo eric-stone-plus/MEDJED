@@ -1,0 +1,53 @@
+{
+  "id": "R-TECH-BACKUP-001",
+  "name": "Backup/archive exposure",
+  "category": "tech",
+  "when": {
+    "all": [
+      {
+        "fact": "class",
+        "op": "contains",
+        "value": "exposure.backup"
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Retrieve the exposed backup and scan it for secrets",
+    "actions": [
+      {
+        "instrument": "recon-curl",
+        "kind": "probe",
+        "params": {
+          "timeout": 90,
+          "headers": "User-Agent: {ua}",
+          "out": "{out}/backup.bin"
+        },
+        "target": "{url}",
+        "timeout": 120,
+        "requires": [
+          "out",
+          "ua"
+        ]
+      },
+      {
+        "instrument": "recon-trufflehog",
+        "kind": "scan",
+        "params": {
+          "path": "{out}/backup.bin",
+          "json": true,
+          "no_verification": true
+        },
+        "target": "{host}",
+        "timeout": 300,
+        "requires": [
+          "out"
+        ]
+      }
+    ],
+    "on_hit_class": "secret.leak",
+    "priority": {
+      "impact": 0.85,
+      "cost": 0.3
+    }
+  }
+}

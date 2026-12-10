@@ -1,0 +1,27 @@
+{
+  "name": "recon-h2csmuggler",
+  "kinds": [
+    "verify"
+  ],
+  "reversibility": "write",
+  "prefers_lane": true,
+  "params": {
+    "test": {
+      "kind": "bool",
+      "flag": "-t"
+    },
+    "timeout": {
+      "kind": "int",
+      "min": 1,
+      "max": 600,
+      "flag": "-m"
+    }
+  },
+  "argv": [
+    "h2csmuggler",
+    "-x",
+    "{url}",
+    "{test}",
+    "{timeout}"
+  ]
+}

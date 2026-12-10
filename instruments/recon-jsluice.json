@@ -1,0 +1,21 @@
+{
+  "name": "recon-jsluice",
+  "kinds": [
+    "probe"
+  ],
+  "reversibility": "read",
+  "prefers_lane": false,
+  "params": {
+    "headers": {
+      "kind": "string",
+      "max_len": 4096,
+      "flag": "-H"
+    }
+  },
+  "argv": [
+    "jsluice",
+    "urls",
+    "{headers}",
+    "{url}"
+  ]
+}

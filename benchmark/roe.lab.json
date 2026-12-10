@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "engagement": {
+    "id": "deepdive-lab",
+    "client": "self",
+    "authorization_ref": "lab-ownership",
+    "operator": "operator",
+    "starts_at": "2020-01-01T00:00:00Z",
+    "ends_at": "2035-01-01T00:00:00Z",
+    "timezone": "UTC"
+  },
+  "scope": {
+    "include": [
+      "172.31.0.0/24",
+      "172.31.1.0/24"
+    ],
+    "exclude": [],
+    "ports": {
+      "deny": [],
+      "deny_all_else": false
+    },
+    "max_redirects": 5,
+    "max_depth": 5
+  },
+  "techniques": {
+    "classes": {
+      "probe": {"enabled": true, "requires_approval": false, "max_per_host": 0},
+      "scan": {"enabled": true, "requires_approval": false, "max_per_host": 0},
+      "verify": {"enabled": true, "requires_approval": false, "max_per_host": 0},
+      "credential": {"enabled": true, "requires_approval": false, "max_per_host": 0},
+      "exploit": {"enabled": true, "requires_approval": false, "max_per_host": 0},
+      "privesc": {"enabled": true, "requires_approval": false, "max_per_host": 0},
+      "lateral": {"enabled": true, "requires_approval": false, "max_per_host": 0},
+      "exfiltrate": {"enabled": true, "requires_approval": false, "max_per_host": 0}
+    }
+  },
+  "budgets": {
+    "max_actions": 1000,
+    "max_requests_per_host": 0,
+    "max_credential_attempts_per_principal": 0,
+    "max_concurrent": 4,
+    "lockout_aware": false
+  },
+  "destructive": {
+    "default_deny": false,
+    "allowed": [
+      "lab"
+    ],
+    "denied": []
+  },
+  "identity": {
+    "require_lane": false
+  },
+  "evidence": {
+    "capture_requests": true,
+    "capture_responses": true,
+    "retention_days": 30,
+    "seal_required": false
+  },
+  "approvals": {
+    "required": false
+  }
+}

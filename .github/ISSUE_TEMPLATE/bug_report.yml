@@ -1,0 +1,57 @@
+name: Bug report
+description: Report a defect in MEDJED.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include engagement data, target addresses, credentials, or
+        evidence. Security issues go through SECURITY.md, not this form.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: The observed behavior, with the exact command and output where possible.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Minimal steps, fixture, or input that reproduces the defect.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `medjed version`.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - kernel
+        - recon
+        - spend
+        - intel
+        - deepdive
+        - proxy
+        - egress
+        - benchmark
+        - documentation
+    validations:
+      required: true
+  - type: checkboxes
+    id: hygiene
+    attributes:
+      label: Report hygiene
+      options:
+        - label: This report contains no engagement data, credentials, or private paths.
+          required: true

@@ -1,0 +1,55 @@
+{
+  "id": "R-TECH-GIT-001",
+  "name": "Git exposure",
+  "category": "tech",
+  "when": {
+    "all": [
+      {
+        "fact": "class",
+        "op": "contains",
+        "value": "exposure.git"
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Reconstruct .git and scan for secrets",
+    "actions": [
+      {
+        "instrument": "recon-git-dumper",
+        "kind": "scan",
+        "params": {
+          "user_agent": "{ua}",
+          "jobs": 1,
+          "timeout": 20,
+          "retries": 2,
+          "out": "{out}"
+        },
+        "target": "{url}/.git",
+        "timeout": 300,
+        "requires": [
+          "out",
+          "ua"
+        ]
+      },
+      {
+        "instrument": "recon-trufflehog",
+        "kind": "scan",
+        "params": {
+          "path": "{out}",
+          "json": true,
+          "no_verification": true
+        },
+        "target": "{host}",
+        "timeout": 300,
+        "requires": [
+          "out"
+        ]
+      }
+    ],
+    "on_hit_class": "secret.leak",
+    "priority": {
+      "impact": 0.85,
+      "cost": 0.25
+    }
+  }
+}

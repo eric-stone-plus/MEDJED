@@ -1,0 +1,59 @@
+{
+  "id": "R-TECH-SWAGGER-001",
+  "name": "Swagger/OpenAPI exposure",
+  "category": "tech",
+  "when": {
+    "any": [
+      {
+        "fact": "class",
+        "op": "contains",
+        "value": "exposure.swagger"
+      },
+      {
+        "fact": "class",
+        "op": "contains",
+        "value": "info_disclosure.schema"
+      },
+      {
+        "fact": "tech",
+        "op": "contains",
+        "value": "swagger"
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Probe every route from the OpenAPI schema",
+    "actions": [
+      {
+        "instrument": "recon-kr",
+        "kind": "scan",
+        "params": {
+          "user_agent": "{ua}",
+          "output": "json",
+          "delay": "100ms",
+          "max_redirects": 0
+        },
+        "target": "{url}",
+        "requires": [
+          "ua"
+        ]
+      },
+      {
+        "instrument": "recon-arjun",
+        "kind": "scan",
+        "params": {
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "{url}",
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": "misconfig.api_docs",
+    "priority": {
+      "impact": 0.65,
+      "cost": 0.3
+    }
+  }
+}

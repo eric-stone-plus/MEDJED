@@ -1,0 +1,10 @@
+{
+  "name": "wpscan",
+  "kinds": ["scan", "verify"],
+  "reversibility": "read",
+  "params": {
+    "enumerate": {"kind": "enum", "values": ["vp", "vt", "u", "vp,vt"], "flag": "--enumerate"},
+    "plugins_detection": {"kind": "enum", "values": ["mixed", "passive", "aggressive"], "flag": "--plugins-detection"}
+  },
+  "argv": ["wpscan", "--url", "{url}", "--no-banner", "--disable-tls-checks", "{enumerate}", "{plugins_detection}"]
+}

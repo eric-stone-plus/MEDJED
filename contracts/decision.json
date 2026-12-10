@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medjed.dev/contracts/decision.json",
+  "title": "Medjed decision",
+  "description": "The kernel's answer to an action. Mirrors kernel/internal/decision/decision.go.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdict", "checker", "reason", "action_id", "engagement"],
+  "properties": {
+    "verdict": {
+      "enum": ["allow", "deny", "require_approval"]
+    },
+    "checker": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "detail": {
+      "type": "object",
+      "additionalProperties": {"type": "string"}
+    },
+    "action_id": {
+      "type": "string"
+    },
+    "engagement": {
+      "type": "string"
+    }
+  }
+}

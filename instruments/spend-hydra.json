@@ -1,0 +1,19 @@
+{
+  "name": "spend-hydra",
+  "kinds": ["credential"],
+  "reversibility": "write",
+  "prefers_lane": true,
+  "requires_port": true,
+  "params": {
+    "service": {
+      "kind": "enum",
+      "values": ["http-get", "https-get", "ssh", "ftp", "rdp", "smtp", "pop3", "imap"],
+      "required": true
+    },
+    "userlist": {"kind": "string", "max_len": 4096, "required": true},
+    "passlist": {"kind": "string", "max_len": 4096, "required": true},
+    "tasks": {"kind": "int", "min": 1, "max": 64, "required": true},
+    "stop_first": {"kind": "bool", "flag": "-f", "required": true}
+  },
+  "argv": ["hydra", "-t", "{tasks}", "{stop_first}", "-L", "{userlist}", "-P", "{passlist}", "-s", "{port}", "{target}", "{service}"]
+}

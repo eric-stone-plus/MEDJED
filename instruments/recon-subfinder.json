@@ -1,0 +1,26 @@
+{
+  "name": "recon-subfinder",
+  "kinds": [
+    "probe"
+  ],
+  "reversibility": "read",
+  "prefers_lane": false,
+  "params": {
+    "domain": {
+      "kind": "string",
+      "max_len": 253,
+      "flag": "-d",
+      "required": true
+    },
+    "all_sources": {
+      "kind": "bool",
+      "flag": "-all"
+    }
+  },
+  "argv": [
+    "subfinder",
+    "{domain}",
+    "{all_sources}",
+    "-silent"
+  ]
+}

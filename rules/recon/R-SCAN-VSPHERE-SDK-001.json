@@ -1,0 +1,56 @@
+{
+  "id": "R-SCAN-VSPHERE-SDK-001",
+  "name": "vCenter / ESXi SOAP SDK endpoint exposure (/sdk)",
+  "category": "scan",
+  "when": {
+    "all": [
+      {
+        "fact": "url",
+        "op": "matches",
+        "value": "^https://[^/?#:]+(?::[0-9]+)?/sdk(?:/|$|\\?|#)"
+      },
+      {
+        "fact": "status",
+        "op": "in",
+        "value": [
+          200,
+          201,
+          204,
+          301,
+          302,
+          307,
+          401,
+          403,
+          405
+        ]
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "The vSphere SOAP API endpoint is exposed at /sdk on this host: one unauthenticated RetrieveServiceContent read against the host root fingerprints the hypervisor - the response carries productLineId (esx for ESXi, vpx for vCenter) plus version and build; read-only version disclosure, a hit is an exposed management API to triage",
+    "actions": [
+      {
+        "instrument": "recon-nuclei",
+        "kind": "scan",
+        "params": {
+          "ids": "vmware-detect",
+          "rate_limit": 2,
+          "concurrency": 1,
+          "bulk_size": 2,
+          "timeout": 10,
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "https://{host}:{port}/",
+        "timeout": 300,
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": null,
+    "priority": {
+      "impact": 0.9,
+      "cost": 0.15
+    }
+  }
+}

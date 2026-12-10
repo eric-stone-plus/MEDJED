@@ -1,0 +1,50 @@
+{
+  "name": "recon-dalfox",
+  "kinds": [
+    "verify"
+  ],
+  "reversibility": "write",
+  "prefers_lane": true,
+  "params": {
+    "target_url": {
+      "kind": "string",
+      "max_len": 8192,
+      "required": true,
+      "destination": true
+    },
+    "param": {
+      "kind": "string",
+      "max_len": 256,
+      "flag": "-p"
+    },
+    "skip_discovery": {
+      "kind": "bool",
+      "flag": "--skip-discovery"
+    },
+    "no_spinner": {
+      "kind": "bool",
+      "flag": "--no-spinner"
+    },
+    "user_agent": {
+      "kind": "string",
+      "max_len": 1024,
+      "flag": "--user-agent"
+    },
+    "delay": {
+      "kind": "int",
+      "min": 0,
+      "max": 60000,
+      "flag": "--delay"
+    }
+  },
+  "argv": [
+    "dalfox",
+    "url",
+    "{target_url}",
+    "{param}",
+    "{skip_discovery}",
+    "{no_spinner}",
+    "{user_agent}",
+    "{delay}"
+  ]
+}

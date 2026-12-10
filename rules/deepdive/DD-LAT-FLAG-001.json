@@ -1,0 +1,55 @@
+{
+  "id": "DD-LAT-FLAG-001",
+  "name": "read the victim flag with SUID find",
+  "phase": "lateral",
+  "severity": "critical",
+  "tags": [
+    "lateral",
+    "flag",
+    "suid",
+    "gtfobins"
+  ],
+  "oracle": "stdout contains a MEDJED{...} proof marker",
+  "references": [
+    "https://gtfobins.github.io/gtfobins/find/"
+  ],
+  "when": {
+    "all": [
+      {
+        "fact": "session.privilege",
+        "op": "eq",
+        "value": "root"
+      },
+      {
+        "fact": "host.suid",
+        "op": "contains",
+        "value": "/usr/local/bin/find"
+      },
+      {
+        "fact": "host.ip",
+        "op": "eq",
+        "value": "172.31.1.20"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-flag",
+      "kind": "exfiltrate",
+      "target": "{session.host}",
+      "params": {
+        "path": "{session.path}",
+        "timeout": 10
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "flag",
+      "from": "stdout",
+      "regex": "MEDJED\\{[^}]*\\}"
+    }
+  ],
+  "emit": {},
+  "node": null
+}

@@ -1,0 +1,57 @@
+{
+  "id": "DD-PIVOT-PROBE-001",
+  "name": "prove the inner route with a health probe",
+  "phase": "pivot",
+  "severity": "high",
+  "tags": [
+    "pivot",
+    "probe",
+    "route"
+  ],
+  "oracle": "the inner victim health endpoint returns exactly ok on its own line through the parent session",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "route.proven",
+        "op": "eq",
+        "value": false
+      },
+      {
+        "fact": "route.cidr",
+        "op": "eq",
+        "value": "172.31.1.0/24"
+      },
+      {
+        "fact": "session.privilege",
+        "op": "eq",
+        "value": "root"
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-pivot",
+      "kind": "lateral",
+      "target": "{session.host}",
+      "params": {
+        "path": "{session.path}",
+        "command": "curl -sS --max-time 3 http://172.31.1.20:4444/health",
+        "timeout": 10
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "health",
+      "from": "stdout",
+      "regex": "(?m)^ok\\s*$"
+    }
+  ],
+  "emit": {
+    "route": {
+      "proven": true
+    }
+  },
+  "node": "pivot"
+}

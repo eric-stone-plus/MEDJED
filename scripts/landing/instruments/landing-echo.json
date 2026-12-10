@@ -1,0 +1,7 @@
+{
+  "name": "landing-echo",
+  "kinds": ["probe"],
+  "reversibility": "read",
+  "params": {},
+  "argv": ["/bin/echo", "landing-ok"]
+}

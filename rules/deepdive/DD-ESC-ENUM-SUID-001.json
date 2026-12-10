@@ -1,0 +1,52 @@
+{
+  "id": "DD-ESC-ENUM-SUID-001",
+  "name": "enumerate SUID binaries through the session",
+  "phase": "escalate",
+  "severity": "medium",
+  "tags": [
+    "escalate",
+    "enum",
+    "suid"
+  ],
+  "oracle": "the SUID listing returns at least one absolute path",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "session.privilege",
+        "op": "eq",
+        "value": "user"
+      },
+      {
+        "fact": "host.suid",
+        "op": "exists",
+        "value": false
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-suid",
+      "kind": "probe",
+      "target": "{session.host}",
+      "params": {
+        "path": "{session.path}",
+        "timeout": 10
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "suid",
+      "from": "stdout",
+      "regex": "(?m)^(?P<path>/[^\\s]+)$",
+      "all": true
+    }
+  ],
+  "emit": {
+    "host": {
+      "suid": "{suid}"
+    }
+  },
+  "node": null
+}

@@ -1,0 +1,57 @@
+{
+  "id": "R-TECH-WORDPRESS-001",
+  "name": "WordPress fingerprint",
+  "category": "tech",
+  "when": {
+    "all": [
+      {
+        "fact": "tech",
+        "op": "contains",
+        "value": "wordpress"
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Enumerate WordPress plugins, themes, and users",
+    "actions": [
+      {
+        "instrument": "recon-wpscan",
+        "kind": "scan",
+        "params": {
+          "enumerate": "vp,vt,u",
+          "user_agent": "{ua}",
+          "format": "json",
+          "no_banner": true,
+          "no_update": true,
+          "max_threads": 2,
+          "throttle": 500
+        },
+        "target": "{url}",
+        "requires": [
+          "ua"
+        ]
+      },
+      {
+        "instrument": "recon-nuclei",
+        "kind": "scan",
+        "params": {
+          "tags": "wordpress",
+          "rate_limit": 5,
+          "concurrency": 2,
+          "bulk_size": 5,
+          "timeout": 10,
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "{url}",
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": "cve",
+    "priority": {
+      "impact": 0.6,
+      "cost": 0.3
+    }
+  }
+}

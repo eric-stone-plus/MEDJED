@@ -1,0 +1,8 @@
+{
+  "name": "dd-nmap-discover",
+  "kinds": ["scan"],
+  "reversibility": "read",
+  "prefers_lane": false,
+  "params": {},
+  "argv": ["nmap", "-sn", "--max-retries", "1", "--host-timeout", "3s", "-oX", "-", "{target}"]
+}

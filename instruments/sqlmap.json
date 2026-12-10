@@ -1,0 +1,11 @@
+{
+  "name": "sqlmap",
+  "kinds": ["verify", "exploit"],
+  "reversibility": "write",
+  "params": {
+    "level": {"kind": "enum", "values": ["1", "2", "3", "4", "5"], "flag": "--level"},
+    "risk": {"kind": "enum", "values": ["1", "2", "3"], "flag": "--risk"},
+    "technique": {"kind": "enum", "values": ["B", "E", "U", "S", "T", "Q"], "flag": "--technique"}
+  },
+  "argv": ["sqlmap", "-u", "{url}", "--batch", "{level}", "{risk}", "{technique}"]
+}

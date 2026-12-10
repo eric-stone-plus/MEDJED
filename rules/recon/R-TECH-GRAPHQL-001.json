@@ -1,0 +1,45 @@
+{
+  "id": "R-TECH-GRAPHQL-001",
+  "name": "GraphQL endpoint",
+  "category": "tech",
+  "when": {
+    "any": [
+      {
+        "fact": "tech",
+        "op": "contains",
+        "value": "graphql"
+      },
+      {
+        "fact": "class",
+        "op": "contains",
+        "value": "graphql"
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Probe GraphQL introspection",
+    "actions": [
+      {
+        "instrument": "recon-nuclei",
+        "kind": "scan",
+        "params": {
+          "tags": "graphql",
+          "rate_limit": 5,
+          "concurrency": 2,
+          "bulk_size": 5,
+          "timeout": 10,
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "{url}",
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": "misconfig.graphql_introspection",
+    "priority": {
+      "impact": 0.55,
+      "cost": 0.2
+    }
+  }
+}

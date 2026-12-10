@@ -1,0 +1,9 @@
+{
+  "id": "a-probe",
+  "engagement": "range-lab",
+  "instrument": "landing-echo",
+  "kind": "probe",
+  "target": {"host": "127.0.0.1"},
+  "params": {},
+  "requested_by": "operator"
+}

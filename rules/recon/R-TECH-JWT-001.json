@@ -1,0 +1,58 @@
+{
+  "id": "R-TECH-JWT-001",
+  "name": "JWT token discovery",
+  "category": "tech",
+  "when": {
+    "any": [
+      {
+        "fact": "tech",
+        "op": "contains",
+        "value": "jwt"
+      },
+      {
+        "fact": "class",
+        "op": "contains",
+        "value": "auth.jwt"
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Test JWT alg=none / kid injection",
+    "actions": [
+      {
+        "instrument": "recon-jwt_tool",
+        "kind": "verify",
+        "params": {
+          "token": "{token}",
+          "bare": true,
+          "mode": "i"
+        },
+        "target": "{url}",
+        "requires": [
+          "token"
+        ]
+      },
+      {
+        "instrument": "recon-nuclei",
+        "kind": "scan",
+        "params": {
+          "tags": "jwt",
+          "rate_limit": 5,
+          "concurrency": 2,
+          "bulk_size": 5,
+          "timeout": 10,
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "{url}",
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": "auth.jwt_bypass",
+    "priority": {
+      "impact": 0.8,
+      "cost": 0.2
+    }
+  }
+}

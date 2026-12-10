@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medjed.dev/contracts/record.json",
+  "title": "Medjed ledger record",
+  "description": "One hash-chained ledger record. Mirrors kernel/internal/ledger/ledger.go.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["seq", "at", "engagement", "action_id", "phase", "build", "prev_hash", "hash"],
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "engagement": {
+      "type": "string"
+    },
+    "action_id": {
+      "type": "string"
+    },
+    "phase": {
+      "enum": ["decision", "result"]
+    },
+    "verdict": {
+      "type": "string"
+    },
+    "checker": {
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "instrument": {
+      "type": "string"
+    },
+    "host": {
+      "type": "string"
+    },
+    "port": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 65535
+    },
+    "principal": {
+      "type": "string"
+    },
+    "class": {
+      "type": "string"
+    },
+    "action_digest": {
+      "type": "string"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "exit_code": {
+      "type": "integer"
+    },
+    "sandbox": {
+      "type": "string"
+    },
+    "stdout_digest": {
+      "type": "string"
+    },
+    "stderr_digest": {
+      "type": "string"
+    },
+    "stdin_digest": {
+      "type": "string"
+    },
+    "operator": {
+      "type": "string"
+    },
+    "build": {
+      "type": "string"
+    },
+    "prev_hash": {
+      "type": "string"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

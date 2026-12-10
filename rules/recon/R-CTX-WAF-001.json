@@ -1,0 +1,38 @@
+{
+  "id": "R-CTX-WAF-001",
+  "name": "Confirm an active WAF block (single request, no pressure)",
+  "category": "context",
+  "when": {
+    "all": [
+      {
+        "fact": "waf",
+        "op": "eq",
+        "value": true
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "WAF already blocks the origin (observed by httpx/nuclei): confirm response headers once, then stop; the origin is cooling down and must not be pressured",
+    "actions": [
+      {
+        "instrument": "recon-curl",
+        "kind": "probe",
+        "params": {
+          "timeout": 8,
+          "headers": "User-Agent: {ua}",
+          "dump_headers": "-",
+          "out": "/dev/null"
+        },
+        "target": "{url}",
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": null,
+    "priority": {
+      "impact": 0.2,
+      "cost": 0.1
+    }
+  }
+}

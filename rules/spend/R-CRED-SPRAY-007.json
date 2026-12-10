@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "R-CRED-SPRAY-007",
+  "name": "https-get spray, reset-window rider (one slice per lockout reset)",
+  "pack": "spray",
+  "match": {
+    "service": "https-get"
+  },
+  "throttle": {
+    "instrument_flags": [
+      "-t",
+      "1"
+    ],
+    "slice_cadence_seconds": 900
+  },
+  "budget": {
+    "per_principal_per_run_max": 3
+  },
+  "lockout_abort_after": 1,
+  "refusal_rationale": "the TLS twin of the http-get spray (2026-11-28): cadence 900s keeps one slice per lockout reset window, and budget 3 stays two failures below the default threshold of 5 of an HTTP-Basic realm whose lockout policy is declared, not probed. A budget above 3 or a faster cadence is refused because that is the lockout signature the cadence exists to avoid; a TLS port is never engaged with the plaintext http-get module, whose answers would be reconciled as invalid without reaching an authenticator."
+}

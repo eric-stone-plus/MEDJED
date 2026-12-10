@@ -1,0 +1,26 @@
+{
+  "name": "recon-enum4linux",
+  "kinds": [
+    "scan"
+  ],
+  "reversibility": "read",
+  "prefers_lane": false,
+  "params": {
+    "all": {
+      "kind": "bool",
+      "flag": "-A"
+    },
+    "timeout": {
+      "kind": "int",
+      "min": 1,
+      "max": 600,
+      "flag": "-t"
+    }
+  },
+  "argv": [
+    "enum4linux-ng",
+    "{all}",
+    "{timeout}",
+    "{target}"
+  ]
+}

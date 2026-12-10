@@ -1,0 +1,11 @@
+{
+  "version": "1",
+  "generated_at": "2026-12-08T14:00:04Z",
+  "source_root": "<external research tree>",
+  "counts": {
+    "cve": 375,
+    "law": 278,
+    "poc": 1139,
+    "technique": 45
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "curl",
+  "kinds": ["probe", "verify"],
+  "reversibility": "read",
+  "params": {
+    "timeout": {"kind": "int", "min": 0, "max": 86400, "flag": "--max-time"},
+    "method": {"kind": "enum", "values": ["GET", "HEAD", "OPTIONS"], "flag": "-X"},
+    "headers": {"kind": "lines", "flag": "-H"}
+  },
+  "argv": ["curl", "-sS", "-i", "{timeout}", "{method}", "{headers}", "{url}"]
+}

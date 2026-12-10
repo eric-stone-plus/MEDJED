@@ -1,0 +1,52 @@
+{
+  "id": "DD-ACC-CMDI-DETECT-001",
+  "name": "command-injection lab banner detected",
+  "phase": "access",
+  "severity": "critical",
+  "tags": [
+    "access",
+    "http",
+    "cmdi",
+    "detect"
+  ],
+  "oracle": "the response carries the X-Lab: cmdi marker",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "service.port",
+        "op": "eq",
+        "value": 8080
+      },
+      {
+        "fact": "service.headed",
+        "op": "eq",
+        "value": false
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-head",
+      "kind": "probe",
+      "target": "{host}",
+      "params": {
+        "path": "/",
+        "timeout": 8
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "lab_header",
+      "from": "stdout",
+      "regex": "(?im)^x-lab:\\s*(?P<lab>\\S+)"
+    }
+  ],
+  "emit": {
+    "service": {
+      "banner": "{lab}"
+    }
+  },
+  "node": null
+}

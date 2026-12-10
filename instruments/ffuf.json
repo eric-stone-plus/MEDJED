@@ -1,0 +1,11 @@
+{
+  "name": "ffuf",
+  "kinds": ["scan"],
+  "reversibility": "read",
+  "params": {
+    "wordlist": {"kind": "string", "max_len": 256, "flag": "-w", "required": true},
+    "codes": {"kind": "string", "max_len": 64, "flag": "-mc"},
+    "extensions": {"kind": "string", "max_len": 64, "flag": "-e"}
+  },
+  "argv": ["ffuf", "-u", "{url}/FUZZ", "{wordlist}", "{codes}", "{extensions}", "-s"]
+}

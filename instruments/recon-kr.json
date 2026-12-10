@@ -1,0 +1,40 @@
+{
+  "name": "recon-kr",
+  "kinds": [
+    "scan"
+  ],
+  "reversibility": "read",
+  "prefers_lane": true,
+  "params": {
+    "user_agent": {
+      "kind": "string",
+      "max_len": 1024,
+      "flag": "--user-agent"
+    },
+    "output": {
+      "kind": "string",
+      "max_len": 64,
+      "flag": "-o"
+    },
+    "delay": {
+      "kind": "string",
+      "max_len": 32,
+      "flag": "--delay"
+    },
+    "max_redirects": {
+      "kind": "int",
+      "min": 0,
+      "max": 10,
+      "flag": "--max-redirects"
+    }
+  },
+  "argv": [
+    "kr",
+    "scan",
+    "{url}",
+    "{user_agent}",
+    "{output}",
+    "{delay}",
+    "{max_redirects}"
+  ]
+}

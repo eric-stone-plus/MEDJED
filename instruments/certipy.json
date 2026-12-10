@@ -1,0 +1,13 @@
+{
+  "name": "certipy",
+  "kinds": ["probe", "credential", "exploit"],
+  "reversibility": "write",
+  "params": {
+    "action": {"kind": "enum", "values": ["find", "req", "auth", "shadow", "relay"], "required": true},
+    "username": {"kind": "string", "max_len": 128, "flag": "-u"},
+    "password": {"kind": "string", "max_len": 256, "flag": "-p"},
+    "domain": {"kind": "string", "max_len": 253, "flag": "-d"},
+    "ca": {"kind": "string", "max_len": 253, "flag": "-ca"}
+  },
+  "argv": ["certipy", "{action}", "-u", "{username}", "-p", "{password}", "-d", "{domain}", "-dc-ip", "{target}", "-target", "{target}", "-ca", "{ca}", "-stdout"]
+}

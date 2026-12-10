@@ -1,0 +1,12 @@
+{
+  "name": "hashcat",
+  "kinds": ["credential"],
+  "reversibility": "read",
+  "params": {
+    "mode": {"kind": "string", "max_len": 16, "flag": "-m", "required": true},
+    "hashfile": {"kind": "string", "max_len": 256, "required": true},
+    "wordlist": {"kind": "string", "max_len": 256, "required": true},
+    "rules": {"kind": "string", "max_len": 256, "flag": "-r"}
+  },
+  "argv": ["hashcat", "-m", "{mode}", "-a", "0", "{hashfile}", "{wordlist}", "{rules}", "--potfile-disable"]
+}

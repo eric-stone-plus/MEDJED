@@ -1,0 +1,33 @@
+{
+  "name": "recon-amass",
+  "kinds": [
+    "probe"
+  ],
+  "reversibility": "read",
+  "prefers_lane": false,
+  "params": {
+    "passive": {
+      "kind": "bool",
+      "flag": "-passive"
+    },
+    "timeout": {
+      "kind": "int",
+      "min": 1,
+      "max": 3600,
+      "flag": "-timeout"
+    },
+    "domain": {
+      "kind": "string",
+      "max_len": 253,
+      "flag": "-d",
+      "required": true
+    }
+  },
+  "argv": [
+    "amass",
+    "enum",
+    "{passive}",
+    "{timeout}",
+    "{domain}"
+  ]
+}

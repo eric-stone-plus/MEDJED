@@ -1,0 +1,9 @@
+{
+  "name": "naabu",
+  "kinds": ["scan"],
+  "reversibility": "read",
+  "params": {
+    "ports": {"kind": "string", "max_len": 128, "flag": "-p", "required": true}
+  },
+  "argv": ["naabu", "-host", "{target}", "{ports}", "-silent"]
+}

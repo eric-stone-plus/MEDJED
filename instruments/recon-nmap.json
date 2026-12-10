@@ -1,0 +1,73 @@
+{
+  "name": "recon-nmap",
+  "kinds": [
+    "scan"
+  ],
+  "reversibility": "read",
+  "prefers_lane": false,
+  "params": {
+    "ports": {
+      "kind": "string",
+      "max_len": 512,
+      "flag": "-p"
+    },
+    "top_ports": {
+      "kind": "int",
+      "min": 1,
+      "max": 65535,
+      "flag": "--top-ports"
+    },
+    "service": {
+      "kind": "bool",
+      "flag": "-sV"
+    },
+    "version_intensity": {
+      "kind": "int",
+      "min": 0,
+      "max": 9,
+      "flag": "--version-intensity"
+    },
+    "timing": {
+      "kind": "int",
+      "min": 0,
+      "max": 5,
+      "flag": "-T"
+    },
+    "no_ping": {
+      "kind": "bool",
+      "flag": "-Pn"
+    },
+    "max_rate": {
+      "kind": "int",
+      "min": 1,
+      "max": 100000,
+      "flag": "--max-rate"
+    },
+    "scan_delay": {
+      "kind": "string",
+      "max_len": 32,
+      "flag": "--scan-delay"
+    },
+    "host_timeout": {
+      "kind": "string",
+      "max_len": 32,
+      "flag": "--host-timeout"
+    }
+  },
+  "argv": [
+    "nmap",
+    "-sT",
+    "{service}",
+    "{version_intensity}",
+    "{timing}",
+    "{no_ping}",
+    "{ports}",
+    "{top_ports}",
+    "{max_rate}",
+    "{scan_delay}",
+    "{host_timeout}",
+    "-oX",
+    "-",
+    "{target}"
+  ]
+}

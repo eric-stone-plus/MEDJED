@@ -1,0 +1,10 @@
+{
+  "name": "chisel",
+  "kinds": ["lateral"],
+  "reversibility": "write",
+  "params": {
+    "remote": {"kind": "string", "max_len": 256, "required": true},
+    "auth": {"kind": "string", "max_len": 256, "flag": "--auth"}
+  },
+  "argv": ["chisel", "client", "{url}", "{remote}", "{auth}"]
+}

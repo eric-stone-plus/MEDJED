@@ -1,0 +1,31 @@
+{
+  "name": "recon-trufflehog",
+  "kinds": [
+    "scan"
+  ],
+  "reversibility": "read",
+  "prefers_lane": false,
+  "params": {
+    "path": {
+      "kind": "string",
+      "max_len": 4096,
+      "required": true
+    },
+    "json": {
+      "kind": "bool",
+      "flag": "--json"
+    },
+    "no_verification": {
+      "kind": "bool",
+      "flag": "--no-verification"
+    }
+  },
+  "argv": [
+    "trufflehog",
+    "filesystem",
+    "{path}",
+    "{json}",
+    "{no_verification}",
+    "--no-update"
+  ]
+}

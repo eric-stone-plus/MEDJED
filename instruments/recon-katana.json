@@ -1,0 +1,73 @@
+{
+  "name": "recon-katana",
+  "kinds": [
+    "scan"
+  ],
+  "reversibility": "read",
+  "prefers_lane": true,
+  "params": {
+    "depth": {
+      "kind": "int",
+      "min": 1,
+      "max": 10,
+      "flag": "-d"
+    },
+    "js_crawl": {
+      "kind": "bool",
+      "flag": "-jc"
+    },
+    "concurrency": {
+      "kind": "int",
+      "min": 1,
+      "max": 32,
+      "flag": "-c"
+    },
+    "rate_limit": {
+      "kind": "int",
+      "min": 0,
+      "max": 1000,
+      "flag": "-rl"
+    },
+    "rate_limit_minute": {
+      "kind": "int",
+      "min": 0,
+      "max": 60000,
+      "flag": "-rlm"
+    },
+    "ignore_query": {
+      "kind": "bool",
+      "flag": "-iqp"
+    },
+    "field_scope_unanchored": {
+      "kind": "bool",
+      "flag": "-fsu"
+    },
+    "timeout": {
+      "kind": "int",
+      "min": 1,
+      "max": 600,
+      "flag": "-timeout"
+    },
+    "headers": {
+      "kind": "lines",
+      "max_len": 8192,
+      "flag": "-H"
+    }
+  },
+  "argv": [
+    "katana",
+    "-u",
+    "{url}",
+    "-silent",
+    "-dr",
+    "{depth}",
+    "{js_crawl}",
+    "{concurrency}",
+    "{rate_limit}",
+    "{rate_limit_minute}",
+    "{ignore_query}",
+    "{field_scope_unanchored}",
+    "{timeout}",
+    "{headers}"
+  ]
+}

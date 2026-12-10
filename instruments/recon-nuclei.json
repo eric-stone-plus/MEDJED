@@ -1,0 +1,72 @@
+{
+  "name": "recon-nuclei",
+  "kinds": [
+    "scan",
+    "verify"
+  ],
+  "reversibility": "write",
+  "prefers_lane": true,
+  "params": {
+    "ids": {
+      "kind": "string",
+      "max_len": 4096,
+      "flag": "-id"
+    },
+    "tags": {
+      "kind": "string",
+      "max_len": 512,
+      "flag": "-tags"
+    },
+    "severity": {
+      "kind": "string",
+      "max_len": 64,
+      "flag": "-severity"
+    },
+    "rate_limit": {
+      "kind": "int",
+      "min": 0,
+      "max": 1000,
+      "flag": "-rl"
+    },
+    "concurrency": {
+      "kind": "int",
+      "min": 1,
+      "max": 100,
+      "flag": "-c"
+    },
+    "bulk_size": {
+      "kind": "int",
+      "min": 1,
+      "max": 100,
+      "flag": "-bs"
+    },
+    "timeout": {
+      "kind": "int",
+      "min": 1,
+      "max": 600,
+      "flag": "-timeout"
+    },
+    "headers": {
+      "kind": "lines",
+      "max_len": 8192,
+      "flag": "-H"
+    }
+  },
+  "argv": [
+    "nuclei",
+    "-u",
+    "{url}",
+    "-jsonl",
+    "-duc",
+    "-t",
+    "/usr/share/nuclei-templates",
+    "{ids}",
+    "{tags}",
+    "{severity}",
+    "{rate_limit}",
+    "{concurrency}",
+    "{bulk_size}",
+    "{timeout}",
+    "{headers}"
+  ]
+}

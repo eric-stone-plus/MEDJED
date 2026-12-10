@@ -1,0 +1,9 @@
+{
+  "name": "nc",
+  "kinds": ["probe", "lateral"],
+  "reversibility": "read",
+  "params": {
+    "timeout": {"kind": "string", "max_len": 16, "flag": "-w"}
+  },
+  "argv": ["nc", "-nv", "-w", "{timeout}", "{target}", "{port}"]
+}

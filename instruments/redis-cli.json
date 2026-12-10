@@ -1,0 +1,10 @@
+{
+  "name": "redis-cli",
+  "kinds": ["probe", "exploit"],
+  "reversibility": "write",
+  "params": {
+    "command": {"kind": "string", "max_len": 512, "required": true},
+    "password": {"kind": "string", "max_len": 256, "flag": "-a"}
+  },
+  "argv": ["redis-cli", "-h", "{target}", "-p", "{port}", "{password}", "{command}"]
+}

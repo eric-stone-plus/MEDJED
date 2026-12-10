@@ -1,0 +1,44 @@
+{
+  "id": "DD-MAP-NMAP-SERVICES-001",
+  "name": "nmap service scan on a live host",
+  "phase": "map",
+  "severity": "info",
+  "tags": [
+    "map",
+    "nmap",
+    "services"
+  ],
+  "oracle": "nmap XML contains at least one open port",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "host.live",
+        "op": "eq",
+        "value": true
+      },
+      {
+        "fact": "host.services_scanned",
+        "op": "eq",
+        "value": false
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-nmap-services",
+      "kind": "scan",
+      "target": "{host}"
+    }
+  ],
+  "extract": [
+    {
+      "name": "ports",
+      "from": "stdout",
+      "regex": "<port\\b",
+      "all": true
+    }
+  ],
+  "emit": {},
+  "node": "map"
+}

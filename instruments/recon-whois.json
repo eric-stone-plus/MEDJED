@@ -1,0 +1,19 @@
+{
+  "name": "recon-whois",
+  "kinds": [
+    "probe"
+  ],
+  "reversibility": "read",
+  "prefers_lane": false,
+  "params": {
+    "domain": {
+      "kind": "string",
+      "max_len": 253,
+      "required": true
+    }
+  },
+  "argv": [
+    "whois",
+    "{domain}"
+  ]
+}

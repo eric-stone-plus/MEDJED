@@ -1,0 +1,71 @@
+{
+  "name": "recon-ffuf",
+  "kinds": [
+    "scan"
+  ],
+  "reversibility": "read",
+  "prefers_lane": true,
+  "params": {
+    "wordlist": {
+      "kind": "string",
+      "max_len": 4096,
+      "flag": "-w",
+      "required": true
+    },
+    "codes": {
+      "kind": "string",
+      "max_len": 128,
+      "flag": "-mc"
+    },
+    "threads": {
+      "kind": "int",
+      "min": 1,
+      "max": 128,
+      "flag": "-t"
+    },
+    "delay": {
+      "kind": "string",
+      "max_len": 32,
+      "flag": "-p"
+    },
+    "rate": {
+      "kind": "int",
+      "min": 0,
+      "max": 10000,
+      "flag": "-rate"
+    },
+    "timeout": {
+      "kind": "int",
+      "min": 1,
+      "max": 600,
+      "flag": "-timeout"
+    },
+    "headers": {
+      "kind": "lines",
+      "max_len": 8192,
+      "flag": "-H"
+    },
+    "json": {
+      "kind": "bool",
+      "flag": "-json"
+    },
+    "noninteractive": {
+      "kind": "bool",
+      "flag": "-noninteractive"
+    }
+  },
+  "argv": [
+    "ffuf",
+    "-u",
+    "{url}",
+    "{wordlist}",
+    "{codes}",
+    "{threads}",
+    "{delay}",
+    "{rate}",
+    "{timeout}",
+    "{headers}",
+    "{json}",
+    "{noninteractive}"
+  ]
+}

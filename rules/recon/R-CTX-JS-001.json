@@ -1,0 +1,45 @@
+{
+  "id": "R-CTX-JS-001",
+  "name": "Frontend SPA framework",
+  "category": "context",
+  "when": {
+    "any": [
+      {
+        "fact": "tech",
+        "op": "contains",
+        "value": "react"
+      },
+      {
+        "fact": "tech",
+        "op": "contains",
+        "value": "angular"
+      },
+      {
+        "fact": "tech",
+        "op": "contains",
+        "value": "vue"
+      }
+    ]
+  },
+  "then": {
+    "hypothesis": "Mine hidden SPA APIs",
+    "actions": [
+      {
+        "instrument": "recon-jsluice",
+        "kind": "probe",
+        "params": {
+          "headers": "User-Agent: {ua}"
+        },
+        "target": "{url}",
+        "requires": [
+          "ua"
+        ]
+      }
+    ],
+    "on_hit_class": "api.hidden",
+    "priority": {
+      "impact": 0.5,
+      "cost": 0.25
+    }
+  }
+}

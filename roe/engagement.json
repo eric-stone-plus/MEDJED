@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "engagement": {
+    "id": "client-example",
+    "client": "Example Corp",
+    "authorization_ref": "SOW-YYYY-NN",
+    "operator": "operator",
+    "starts_at": "2026-12-01T00:00:00Z",
+    "ends_at": "2026-12-15T00:00:00Z",
+    "timezone": "UTC"
+  },
+  "scope": {
+    "include": [
+      "203.0.113.0/24",
+      "example.com"
+    ],
+    "exclude": [
+      "203.0.113.9"
+    ],
+    "ports": {
+      "allow": [22, 80, 443, 8080, 8443],
+      "deny": [],
+      "deny_all_else": true
+    },
+    "max_redirects": 2,
+    "max_depth": 3
+  },
+  "techniques": {
+    "classes": {
+      "probe": {"enabled": true, "requires_approval": false, "max_per_host": 0},
+      "scan": {"enabled": true, "requires_approval": false, "max_per_host": 0},
+      "verify": {"enabled": true, "requires_approval": false, "max_per_host": 0},
+      "credential": {"enabled": true, "requires_approval": false, "max_per_host": 20},
+      "exploit": {"enabled": true, "requires_approval": true, "max_per_host": 0, "require_prior_verify": true},
+      "privesc": {"enabled": true, "requires_approval": true, "max_per_host": 0, "require_prior_verify": true},
+      "lateral": {"enabled": true, "requires_approval": true, "max_per_host": 0, "require_prior_verify": true},
+      "exfiltrate": {"enabled": false, "requires_approval": true, "max_per_host": 0}
+    }
+  },
+  "budgets": {
+    "max_actions": 500,
+    "max_requests_per_host": 50,
+    "max_credential_attempts_per_principal": 5,
+    "max_concurrent": 8,
+    "lockout_aware": true
+  },
+  "destructive": {
+    "default_deny": true,
+    "allowed": ["reversible-write"],
+    "denied": ["data-loss", "service-disruption"]
+  },
+  "identity": {
+    "require_lane": true,
+    "lane_classes": ["engagements"]
+  },
+  "evidence": {
+    "capture_requests": true,
+    "capture_responses": true,
+    "retention_days": 90,
+    "seal_required": true
+  },
+  "approvals": {
+    "required": true,
+    "approvers": ["operator"],
+    "channel": "chat",
+    "ttl_minutes": 120
+  }
+}

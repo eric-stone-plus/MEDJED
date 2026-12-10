@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://medjed.dev/contracts/action.json",
+  "title": "Medjed action",
+  "description": "One request to the kernel. The kernel is the source of truth; this schema mirrors kernel/internal/action/action.go. There is deliberately no free-form command-line field.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "engagement", "instrument", "kind", "target", "requested_by"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,63}$"
+    },
+    "engagement": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,63}$"
+    },
+    "instrument": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": ["probe", "scan", "verify", "exploit", "credential", "privesc", "lateral", "exfiltrate"]
+    },
+    "target": {
+      "$ref": "#/$defs/target"
+    },
+    "params": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Typed parameters declared by the instrument manifest. The kernel refuses an undeclared key."
+    },
+    "stdin": {
+      "type": "string",
+      "description": "Base64-encoded raw bytes fed to the instrument on standard input; at most 8 MiB before encoding.",
+      "contentEncoding": "base64"
+    },
+    "requested_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "destructive_class": {
+      "type": "string"
+    },
+    "principal": {
+      "type": "string",
+      "pattern": "^[^ \\t/\\\\]*$"
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "host": {
+          "type": "string",
+          "pattern": "^[^ /\\\\]+$"
+        },
+        "ip": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "scheme": {
+          "enum": ["http", "https", "tcp", "udp", "ldap", "ldaps", "ftp", "smb", "ws", "wss"]
+        },
+        "path": {
+          "type": "string",
+          "description": "Path and query appended to the rendered URL. It cannot change the host the scope check judged."
+        }
+      },
+      "anyOf": [
+        {"required": ["host"]},
+        {"required": ["ip"]}
+      ]
+    }
+  }
+}

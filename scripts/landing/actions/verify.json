@@ -1,0 +1,9 @@
+{
+  "id": "a-verify",
+  "engagement": "client-example",
+  "instrument": "landing-verify",
+  "kind": "verify",
+  "target": {"host": "203.0.113.10"},
+  "params": {},
+  "requested_by": "operator"
+}
