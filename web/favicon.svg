@@ -5,6 +5,12 @@
     .eye { fill: #fafaf5; stroke: #252420; stroke-width: 12; }
     .pupil { fill: #252420; }
     .hem { fill: #d4b678; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #fafaf5; }
+      .body { fill: #252420; }
+      .eye { stroke: none; }
+      .hem { fill: #bf9e5c; }
+    }
   </style>
   <rect class="bg" width="512" height="512"/>
   <g transform="translate(106 31) scale(0.44)">
