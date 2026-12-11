@@ -21,7 +21,7 @@ not carry its own release rationale.
 |---|---|
 | `kernel/`, `recon/`, `spend/`, `intel/`, `deepdive/` | The implementation. |
 | `rules/`, `instruments/`, `contracts/` | Reviewed data and the typed action boundary. |
-| `egress/` | Causeway source, MIT, with its `LICENSE` and `NOTICE`. |
+| `egress/` | Causeway source with its upstream `LICENSE` and `NOTICE`. |
 | `corpus/` | Derived indexes plus the MIT PayloadsAllTheThings pages. |
 | `roe/` | Example profiles; identities and approvers are placeholders. |
 | `benchmark/` | The disposable lab and harness, without run artifacts. |
@@ -54,8 +54,9 @@ not carry its own release rationale.
 
 ## Licensing
 
-- Original files: AGPL-3.0-or-later, with the Required Notice in `NOTICE`.
-- Causeway: MIT, vendored under `egress/`, with its own `LICENSE` and `NOTICE`.
+- Repository as a whole: AGPL-3.0-or-later, with the Required Notice in `NOTICE`.
+- Causeway: vendored under `egress/`; its upstream `LICENSE` and `NOTICE` are
+  retained.
 - PayloadsAllTheThings pages: MIT, vendored under `corpus/payloads/`.
 - Other corpus indexes: derived facts and pointers only.
 - Instruments: typed manifests, not vendored source; each tool keeps its own

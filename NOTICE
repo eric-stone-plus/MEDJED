@@ -19,11 +19,11 @@ relicense third-party work.
 Vendored CAUSEWAY egress
 ------------------------
 
-The source under egress/ is CAUSEWAY, licensed MIT (Copyright (c) 2026 the
-CAUSEWAY contributors), vendored at commit
-fde6203dabb74437a9cb2ef5f1141e515b53f90c. Its LICENSE and NOTICE are kept
-under egress/. CAUSEWAY remains MIT; the AGPL-3.0-or-later terms above do not
-apply to it.
+The source under egress/ is CAUSEWAY (Copyright (c) 2026 the CAUSEWAY
+contributors), vendored at commit
+fde6203dabb74437a9cb2ef5f1141e515b53f90c. Its upstream MIT LICENSE and
+NOTICE are kept under egress/ and apply to that source. The repository as a
+whole is distributed under AGPL-3.0-or-later.
 
 Vendored corpus pages
 ---------------------

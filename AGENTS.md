@@ -13,7 +13,7 @@ Never encode in a comment: a vendor or model identity, an operator or deployment
 - The kernel is the only gate, ledger, seal, and sandbox path. `recon`, `spend`, and `deepdive` call `medjed exec`; do not add a second scope, budget, ledger, or sandbox implementation in an engine.
 - The deep-dive engine is deterministic. Templates are reviewed data; the engine never calls an LLM and never accepts a free-form command line.
 - Do not vendor instrument source trees. Instruments are typed JSON manifests; external binaries keep their own repositories, licenses, and terms.
-- Do not relicense instruments or other third-party work. License changes apply only to original files in this repository. CAUSEWAY stays MIT under `egress/`; the vendored PayloadsAllTheThings pages stay MIT under `corpus/payloads/`.
+- Do not relicense instruments or other third-party work. License changes apply only to original files in this repository. The vendored CAUSEWAY and PayloadsAllTheThings sources keep their upstream notices under `egress/` and `corpus/payloads/`; the repository as a whole is distributed under AGPL-3.0-or-later.
 - Do not add an operator profile, live configuration, credentials, private endpoints, or engagement evidence. Do not cite operator forks; cite upstream repositories only.
 - Keep secrets out of the tree and out of logs. Prefer stdin or a 0600 file over argv; do not add a new path that puts a credential in a log line or an evidence blob.
 - Use relative paths and reserved example domains (`example.test`, `127.0.0.1`) or the documented lab subnets in examples. Do not paste a personal home directory, a private hostname, or a live target.

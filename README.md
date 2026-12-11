@@ -24,7 +24,7 @@ medjed is a governed action toolkit for authorized security testing. It puts one
 
 - **One governed action toolkit.** A Go kernel (`kernel/`) is the only gate, ledger, seal, and sandbox path. Four Python 3.11+ stdlib-only engines sit behind it: `recon/` for breadth, `spend/` for credential planning, `intel/` for local indexes and MCP, and `deepdive/` for deterministic templates.
 - **A kernel that owns the boundary.** The gate evaluates the RoE before an action runs; the runner renders argv from typed manifests and executes under `bwrap` (Linux) or `sandbox-exec` (macOS); the ledger records the decision and result; `seal` binds the ledger to the RoE digest.
-- **A proxy and an egress plane.** `medjed proxy` is an in-scope HTTP/CONNECT recording proxy. `egress/` is the vendored CAUSEWAY data plane (MIT) behind `medjed egress`.
+- **A proxy and an egress plane.** `medjed proxy` is an in-scope HTTP/CONNECT recording proxy. `egress/` is the vendored CAUSEWAY data plane behind `medjed egress`.
 - **Templates, not a model loop.** The deep-dive engine matches reviewed templates against the topology, executes through `medjed exec`, extracts the oracle, and updates the graph. It never calls an LLM.
 - **A host-owned loop.** Your session or orchestration layer decides what to do next. medjed has no built-in agent loop, planner, or model client.
 
@@ -55,7 +55,7 @@ medjed is a governed action toolkit for authorized security testing. It puts one
 - **Six-node lab benchmark.** The lab scores `map → foothold → privesc → pivot → lateral → report`; a node counts only when an oracle-confirmed step, an executed ledger record, and a matching evidence digest agree. The harness generates coverage and trajectory artifacts; no results are committed. (`benchmark/`)
 - **Five-node online-capable chain.** The lab mirrors the `map → foothold → privesc → pivot → lateral` node set of a real network route, and the same kernel and (on Linux) egress plane can drive it; the online harness itself is not part of this snapshot. The lab adds the `report` node and scores all six.
 - **Recording proxy.** `medjed proxy` judges a hostname by name and address, walks the CNAME chain, re-checks the address it dials, cuts a response at the engagement end, and records every decision in a sealable index. (`kernel/internal/proxy`)
-- **Vendored CAUSEWAY egress (Linux).** The `egress/` tree is CAUSEWAY (MIT) behind `medjed egress`: health-scored failover and a control socket. The vendored source keeps its `LICENSE` and `NOTICE`; local adaptation lives in the kernel client. CAUSEWAY's data plane links Linux resolver symbols, so it is not built on macOS; the built-in recording proxy is the macOS egress path.
+- **Vendored CAUSEWAY egress (Linux).** The `egress/` tree is CAUSEWAY behind `medjed egress`: health-scored failover and a control socket. The vendored source keeps its `LICENSE` and `NOTICE`; local adaptation lives in the kernel client. CAUSEWAY's data plane links Linux resolver symbols, so it is not built on macOS; the built-in recording proxy is the macOS egress path.
 
 ## Architecture and layout
 
@@ -69,7 +69,7 @@ medjed is a governed action toolkit for authorized security testing. It puts one
 | `rules/` | Recon, spend, and deep-dive rule/template corpora |
 | `instruments/` | Typed JSON tool manifests, including 11 `dd-*` deep-dive instruments |
 | `roe/` | Range (wide) and engagement (narrow) profiles |
-| `egress/` | Vendored CAUSEWAY source (MIT) and its `LICENSE`/`NOTICE` |
+| `egress/` | Vendored CAUSEWAY source and its `LICENSE`/`NOTICE` |
 | `benchmark/` | Disposable lab, cases, and runner; coverage and result artifacts are generated, not committed |
 | `scripts/` | Build, tool provisioning, landing, and egress helpers |
 | `contracts/` | Action, decision, and record JSON schemas |
@@ -133,6 +133,6 @@ Report vulnerabilities through GitHub's private vulnerability reporting on this 
 
 ## License
 
-Original files in this repository are licensed under the [GNU Affero General Public License v3.0 or later](https://www.gnu.org/licenses/agpl-3.0.txt) (AGPL-3.0-or-later). See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+The repository as a whole is distributed under the [GNU Affero General Public License v3.0 or later](https://www.gnu.org/licenses/agpl-3.0.txt) (AGPL-3.0-or-later). See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
-The vendored CAUSEWAY source under `egress/` is MIT; its `LICENSE` and `NOTICE` are kept there. The PayloadsAllTheThings pages under `corpus/payloads/` are MIT and retain the upstream `LICENSE`; the other corpus indexes are derived facts and pointers. Instruments are typed manifests, not vendored source: each external tool keeps its own license and terms, and nothing in this repository relicenses third-party work.
+The vendored CAUSEWAY source under `egress/` retains its upstream `LICENSE` and `NOTICE` there. The PayloadsAllTheThings pages under `corpus/payloads/` retain the upstream `LICENSE`; the other corpus indexes are derived facts and pointers. Instruments are typed manifests, not vendored source: each external tool keeps its own license and terms. The retained upstream notices apply to their respective vendored files; they do not change the repository's AGPL-3.0-or-later terms.
