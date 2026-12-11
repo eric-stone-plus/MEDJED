@@ -27,9 +27,6 @@ dist/
 # Egress build output
 /egress/target/
 
-# Local review snapshots
-.ocr-snapshot/
-
 # Editor and OS
 .DS_Store
 *.swp

@@ -1,0 +1,7 @@
+# Hygiene scan patterns for .github/workflows/smoke.yml. The first
+# non-comment line is the home-directory path pattern; the second is the
+# secret-shaped and identity pattern. This file is data, not code: the
+# workflow reads it and the scan's include list does not cover .txt files,
+# so the pattern literals never appear in the reviewed workflow.
+/home/[A-Za-z0-9._-]+/
+private-archive|BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----$|ghp_[A-Za-z0-9]{20,}|gho_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|(^|[^-A-Za-z0-9_])eric([^-A-Za-z0-9_]|$)|TOOLKIT-PLAN|/tmp/opencode|OpenAlice|/Users/

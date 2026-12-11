@@ -8,7 +8,8 @@
 set -u
 ROOT=$(realpath "$(dirname "$0")/..")
 BIN=$ROOT/bin/medjed
-WORK=/tmp/opencode/medjed-landing
+WORKBASE=${TMPDIR:-/tmp}
+WORK=$WORKBASE/medjed-landing
 FIX=$ROOT/scripts/landing
 rm -rf "$WORK"
 mkdir -p "$WORK"
@@ -88,7 +89,7 @@ step "approval: an unapproved exploit on the client profile requires approval (4
 python3 -c 'import json,sys
 d=json.load(open(sys.argv[1]))
 d["identity"]["require_lane"]=False
-json.dump(d,open(sys.argv[2],"w"),indent=2)' "$ROOT/roe/engagement.json" /tmp/opencode/medjed-landing/engagement-nolane.json || fail=1
+json.dump(d,open(sys.argv[2],"w"),indent=2)' "$ROOT/roe/engagement.json" "$WORK/engagement-nolane.json" || fail=1
 # The client profile also requires a recorded verify on the host before an
 # exploit. Record one by executing the verify fixture.
 expect_code 0 "$BIN" exec --roe "$WORK/engagement-nolane.json" --action "$FIX/actions/verify.json" \
@@ -107,7 +108,7 @@ step "engagement: a selector that is not the RoE engagement is refused"
 python3 -c 'import json,sys
 a={"id":"a-other","engagement":"other-engagement","instrument":"landing-echo","kind":"probe",
    "target":{"host":"127.0.0.1"},"params":{},"requested_by":"operator"}
-json.dump(a,open(sys.argv[1],"w"))' /tmp/opencode/medjed-landing/other.json || fail=1
+json.dump(a,open(sys.argv[1],"w"))' "$WORK/other.json" || fail=1
 expect_code 1 "$BIN" check --roe "$ROOT/roe/range.json" --action "$WORK/other.json" \
   --ledger "$WORK/ledger" --instruments "$FIX/instruments"
 
@@ -115,10 +116,10 @@ step "engagement: a path in the selector is refused before any file is written"
 python3 -c 'import json,sys
 a={"id":"a-escape","engagement":"../../escape","instrument":"landing-echo","kind":"probe",
    "target":{"host":"127.0.0.1"},"params":{},"requested_by":"operator"}
-json.dump(a,open(sys.argv[1],"w"))' /tmp/opencode/medjed-landing/escape.json || fail=1
+json.dump(a,open(sys.argv[1],"w"))' "$WORK/escape.json" || fail=1
 expect_code 1 "$BIN" check --roe "$ROOT/roe/range.json" --action "$WORK/escape.json" \
   --ledger "$WORK/ledger" --instruments "$FIX/instruments"
-[ -e /tmp/opencode/escape.jsonl ] && { echo "FAIL: the ledger escaped its directory"; fail=1; }
+[ -e "$WORKBASE/escape.jsonl" ] && { echo "FAIL: the ledger escaped its directory"; fail=1; }
 
 step "exec, ledger, seal, verify in a second process"
 expect_code 0 "$BIN" exec --roe "$ROOT/roe/range.json" --action "$FIX/actions/probe.json" \
@@ -133,7 +134,7 @@ step "tamper: edited seal metadata fails verification"
 python3 -c 'import json,sys
 m=json.load(open(sys.argv[1]))
 m["engagement"]="someone-else"
-json.dump(m,open(sys.argv[2],"w"),indent=2)' "$WORK/seal.json" /tmp/opencode/medjed-landing/seal-edited.json || fail=1
+json.dump(m,open(sys.argv[2],"w"),indent=2)' "$WORK/seal.json" "$WORK/seal-edited.json" || fail=1
 expect_code 1 "$BIN" seal verify --seal "$WORK/seal-edited.json" --ledger "$ledgerfile"
 
 step "tamper: a modified ledger fails seal verify"

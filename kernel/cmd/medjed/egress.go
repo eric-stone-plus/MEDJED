@@ -323,19 +323,15 @@ func egressStop(pidFile, socket string, timeout time.Duration) (int, error) {
 	if err != nil {
 		return exitError, fmt.Errorf("egress stop: %w", err)
 	}
-	// A stale pid file must never signal a recycled pid: comm plus the
-	// executable behind /proc/<pid>/exe are the identity checks before the
-	// signal. An unreadable /proc fails closed.
-	comm, err := os.ReadFile(fmt.Sprintf("/proc/%d/comm", pid))
+	// A stale pid file must never signal a recycled pid: the command name and
+	// the executable behind the pid are the identity checks before the signal.
+	// An unreadable process record fails closed.
+	name, exe, err := processIdentity(pid)
 	if err != nil {
 		return exitError, fmt.Errorf("egress stop: cannot verify pid %d identity: %w", pid, err)
 	}
-	if name := strings.TrimSpace(string(comm)); name != "causeway" {
+	if name != "causeway" {
 		return exitError, fmt.Errorf("egress stop: pid %d is %q, not causeway; refusing to signal", pid, name)
-	}
-	exe, err := os.Readlink(fmt.Sprintf("/proc/%d/exe", pid))
-	if err != nil {
-		return exitError, fmt.Errorf("egress stop: cannot verify pid %d executable: %w", pid, err)
 	}
 	if filepath.Base(exe) != "causeway" {
 		return exitError, fmt.Errorf("egress stop: pid %d runs %q, not causeway; refusing to signal", pid, exe)

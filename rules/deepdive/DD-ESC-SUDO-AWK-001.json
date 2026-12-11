@@ -34,7 +34,7 @@
       "target": "{session.host}",
       "params": {
         "path": "{session.path}",
-        "command": "sudo awk 'BEGIN{system(\"id\")}'",
+        "command": "cmd=sudo awk 'BEGIN{system(\"id\")}'",
         "timeout": 10
       }
     }

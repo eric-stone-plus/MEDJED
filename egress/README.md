@@ -93,7 +93,7 @@ does not depend on the current checkout or the running daemon. Commit first,
 then build from a clean tree for deployment. Verify the installed executable's
 build info and SHA-256 against the build artifact; after replacing it, verify
 the daemon's executable too. This is the same build identity contract used by
-the personal opencode and OpenAlice forks; product versions remain independent.
+the projects that vendored this source; product versions remain independent.
 
 ## Run
 

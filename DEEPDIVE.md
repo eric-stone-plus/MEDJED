@@ -44,8 +44,9 @@ The benchmark node vocabulary is closed:
 
 `privesc` and `lateral` are not "the same host twice": `privesc` is measured on
 the session that was escalated, `lateral` on a session whose `parent` is a
-route. A run that roots the foothold but never leaves it reaches four nodes and
-scores 4/5; the missing node is the point of the benchmark.
+route. A run that roots the foothold but never leaves it reaches four of the
+six nodes and scores 4/6 (0.6667); the missing node is the point of the
+benchmark.
 
 ## 3. Layout
 
@@ -60,8 +61,8 @@ deepdive/medjed_deepdive/       Python package (stdlib only)
 deepdive/tests/                 unit tests; a fake kernel executable
 rules/deepdive/*.json           the template corpus
 instruments/dd-*.json           typed transport instruments
-benchmark/                      lab, cases, runner, results
-docs/DEEPDIVE.md                this file
+benchmark/                      lab, cases, runner (results are generated, not committed)
+DEEPDIVE.md                     this file
 ```
 
 The kernel forwards `medjed deepdive ...` to `python3 -m medjed_deepdive` with
@@ -155,10 +156,12 @@ from state.
    escalate and read the proof.
 6. **report** — write `report.json` and `report.md`, evaluate all nodes.
 
-A phase with no matching template is a normal stop for that phase; the run
-continues to the next phase only if the topology advanced. The report always
-names the stop reason (`no_template`, `budget`, `max_cycles`, `target_unreachable`,
-`error`).
+A phase with no matching template makes no progress, but the run still enters
+the next phase: all five template phases run each cycle. The next cycle stops
+only when a whole cycle advanced nothing, or on budget, denial, an unreachable
+target, or the cycle limit. The report names the stop reason (`no_template`,
+`budget`, `max_cycles`, `target_unreachable`, `denied`; a dry run records
+`dry_run`, and a completed report defaults to `completed`).
 
 ## 6. Instruments
 
@@ -187,7 +190,9 @@ limit, not hidden.
 ## 7. Lab topology
 
 The lab is disposable and deliberately vulnerable. It runs on the local Docker
-(Podman) daemon with two bridge networks:
+(Podman) daemon with two bridge networks. It requires a Linux host: the harness
+uses rootful Podman, nftables, and systemd, and `benchmark/run.py` refuses to
+start on macOS.
 
 ```
 edge   172.31.0.0/24   attacker host + foothold
@@ -295,8 +300,11 @@ not continue.
   pivot template.
 - `medjed deepdive run --target 127.0.0.1 --dry-run --json` plans the map
   phase without a kernel and names the templates it would use.
-- `python3 benchmark/run.py run --case full-chain` reaches all six nodes,
-  `ledger verify` passes, and the seal verifies. `run --all` runs the matrix.
+- `python3 benchmark/run.py run --case full-chain` is the acceptance check for
+  the lab: it must reach all six nodes, `ledger verify` must pass, and the seal
+  must verify. `run --all` runs the matrix. This requires a Linux host with
+  rootful Podman; the last real-engine run and its privesc transport fix are
+  recorded in `benchmark/README.md`.
 - `make landing` includes the dry-run and the node/template checks; it does not
   require Docker.
 - `make install` ships `deepdive/` and the installed CLI runs the dry-run.
@@ -334,10 +342,11 @@ credential or a raw password. Any of these fails the build.
   The inner subnet is authorized in the RoE, but each inner command is not a
   separate kernel decision. This is the same limit as an SSRF parameter, and
   the lab makes it visible.
-- **Credentials in the ledger.** A pivot command carries the target-side token
-  in its params, so the ledger records it. The lab tokens are fixtures; for a
-  real engagement this is a known kernel limit (credentials can appear in
-  argv), not a new one.
+- **Credentials in argv, not the ledger.** A pivot command carries the
+  target-side token in its params, but the ledger records only the action
+  digest; the token is in the action document and the process argv. The lab
+  tokens are fixtures; for a real engagement this is the documented argv limit,
+  not a new one.
 - **CIDR expansion.** A /24 is 254 host actions; `--max-hosts` bounds it. A
   kernel-native CIDR target is the future fix; v1 keeps per-host gate
   decisions.

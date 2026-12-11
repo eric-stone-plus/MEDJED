@@ -13,14 +13,14 @@ In scope, for example:
 - **RoE or gate bypass** — an action that runs outside the declared rules of engagement, or a refusal that can be evaded.
 - **Ledger or seal integrity** — a ledger, head anchor, seal, or proxy index that verifies over tampered or truncated data.
 - **Proxy scope, CNAME, or dial** — a request that reaches a host outside scope by name, address, CNAME chain, redirect, rebinding, or upstream path.
-- **Sandbox escape** — an action that leaves the bubblewrap sandbox or runs unsandboxed without an explicit record.
+- **Sandbox escape** — an action that leaves the bubblewrap or `sandbox-exec` sandbox, or runs unsandboxed without an explicit record.
 - **Secret leakage** — a credential or secret in argv, logs, evidence, state, or the ledger.
 - **Manifest injection** — a manifest that renders an undeclared placeholder, injects argv, or loads a tool outside the typed parameter boundary.
 
 Out of scope:
 
 - findings that require an already-compromised operator account;
-- operator misconfiguration — a deliberately wide RoE, an explicit `--unsafe-direct` run, external tool configuration, or a host outside the supported Linux target;
+- operator misconfiguration — a deliberately wide RoE, an explicit `--unsafe-direct` run, external tool configuration, or a host outside the supported Linux and macOS targets;
 - vulnerabilities in third-party instruments — report those upstream (see [INSTRUMENTS.md](INSTRUMENTS.md));
 - vulnerabilities in the vendored CAUSEWAY source — report those upstream; a defect in medjed's control client or build integration is in scope;
 - the benchmark lab's deliberate vulnerabilities — the fixture is designed to be exploited; a working lab exploit is expected, not a medjed defect.

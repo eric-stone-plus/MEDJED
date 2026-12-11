@@ -21,24 +21,29 @@ re-run the checks rather than trusting this table as a live status.
 
 | Area | State | Recorded evidence |
 |---|---|---|
-| Kernel build and CLI | Shipped and tested | `make check` passed; Go tests, vet, and gofmt green; `go test -race ./...` passed across 21 packages |
+| Kernel build and CLI | Shipped and tested | `make check` passed on Fedora and macOS; Go tests, vet, and gofmt green; `go test -race ./...` passed across 21 packages |
 | RoE validation and gate chain | Shipped and tested | Kernel tests and `make landing` exercise allow, deny, approval-required, scope, budget, provenance, and destructive paths |
 | Typed action and instrument boundary | Shipped and tested | 63 manifests plus 4 built-ins load and validate; unknown params, unknown kinds, and duplicate names are refused |
 | Ledger, `.head`, and verify | Shipped and tested | Chain, head, truncation, rollback, and stale-head tests; `medjed ledger verify` in landing and every benchmark case |
 | Seal and verify | Shipped and tested | Byte, count, tail, engagement, head, and proxy-index checks; `seal` and `seal verify` in landing and every benchmark case |
-| Sandboxed runner | Shipped, limited | bwrap path exercised; result records `bwrap` or `none`; truncation and timeout flags tested; no runtime isolation probe |
+| Sandboxed runner | Shipped, limited | bwrap path exercised on Linux; macOS uses `sandbox-exec` write containment; result records `bwrap`, `sandbox-exec`, or `none`; truncation and timeout flags tested; no runtime isolation probe |
 | Recording proxy | Shipped and tested | HTTP and CONNECT scope, name and CNAME judging, judged-IP dial, window cut-off, upstream refusal, redaction, WAL and index tests |
-| Recon engine | Shipped and tested | 48 rules, 30 parsers, six-beat loop; 272 tests with 2 skips |
+| Recon engine | Shipped and tested | 48 rules, 30 parsers, six-beat loop; 272 tests (one integration test skips without `bin/medjed`; one obsolete pre-engine boundary test always skips) |
 | Spend engine | Shipped and tested | 9 rules, planner and lockout handling, HMAC-keyed state; 152 tests |
 | Intel engine | Shipped and tested | 5 MCP tools, offline/live split, corpus caps; 130 tests |
-| Deep-dive engine | Shipped and tested | 36 templates, 11 `dd-*` transports, phase machine and `advise`; 93 tests |
-| Benchmark harness | Shipped and tested | 3 lab cases, 47 tests; 3/3 cases reward 1.0, ledger and seal verified |
+| Deep-dive engine | Shipped and tested | 36 templates, 11 `dd-*` transports, phase machine and `advise`; 94 tests |
+| Benchmark harness | Shipped, limited | 3 lab cases, 47 tests; the stub-engine success path scores 3/3 at reward 1.0 with ledger and seal verified (Linux host; the harness refuses macOS). The real-engine matrix was not re-run after the 2026-12-09 hardening pass |
 | Egress integration | Shipped, limited | Vendored Causeway builds and answers its control socket; the kernel records the lane check, not the exit address |
 | MCP adapter | Shipped and tested | Calls the same `app` functions as the CLI; tool and transport tests |
 | Corpus and indexes | Shipped, limited | 375 CVE rows, 1,139 PoC rows, 45 technique rows, 278 law rows; counts and query tests |
-| Install and landing | Shipped and tested | `make install` rc 0; installed `doctor` reported 19 checks with no non-`ok` status; `LANDING OK` |
+| Install and landing | Shipped and tested | `make install` rc 0 on Fedora and macOS; the installed `doctor` reported 19 checks with no non-`ok` status on the Fedora run (macOS reports `egress.binary` as a warning because CAUSEWAY is Linux-only); `LANDING OK` on both |
 
-### Benchmark result at delivery
+### Benchmark harness result (stub engine)
+
+These rows are the harness self-check with the benchmark's **stub engine**, not
+a real-engine matrix: the stub proves the node, ledger, evidence, and reward
+plumbing, and every case scores 1.0. `benchmark/README.md` records the
+real-engine run separately.
 
 | Case | Vector | Expected nodes | Reached | Reward | Stop reason |
 |---|---|---|---|---|---|
@@ -50,8 +55,17 @@ The full-chain case verified the flag-pivot evidence: a content-addressed blob
 containing the fixed lab flag, a matching ledger result, and an `oracle_ok`
 step. The two single-vector cases reached pivot and report but not lateral; the
 strict derivation reports five nodes, and their three expected nodes are all
-reached. Coverage was 36 templates declared, 14 validated by oracle-confirmed
-steps, and 22 declared-only. The validated set spans all five phases.
+reached. On the delivery host, coverage was 36 templates declared, 14 validated
+by oracle-confirmed steps, and 22 declared-only; the validated set spans all
+five phases. No coverage artifact is committed, so this is a recorded host
+result, not a reproducible public number.
+
+The first real-engine run reached `map`, `foothold`, and `report` but not
+`privesc`: `dd-http-privesc` rendered the template command without the lab's
+`cmd=` query parameter, so `/exec` answered HTTP 400. The templates now supply
+the full `cmd=<shell>` value (covered by
+`deepdive/tests/test_templates.py`), but the three cases have not been re-run
+against the lab since that fix, so no real-engine reward is claimed here.
 
 The benchmark evidence is the lab matrix. It is reproducible from the shipped
 cases and the local image contract in `DEEPDIVE.md`. A hosted online range is
@@ -91,7 +105,7 @@ has on a real engagement.
 | **Spend state compatibility** | A pre-existing `state.json` without its `state.key` or `digest` marker is refused. Those state directories must be archived once. This is the one intentional compatibility break. | A one-time migration tool that re-keys old state. |
 | **Spend HTTP semantics** | An HTTP clean summary is `unknown` and retryable; a 4xx/429 indicator blocks a no-hit claim. The lockout regex is conservative, and principal case is folded. | Per-service success/failure markers in every manifest. |
 | **Provenance is host-granular** | A verify on one port satisfies an exploit on another port of the same host, and an allowed verify counts even if the execution later failed. It attests the decision, not a successful observation. | Port-scoped provenance and success-conditional attestation. |
-| **Nuclei template path** | `recon-nuclei` passes `-t /usr/share/nuclei-templates`; the installer places the pinned template tree there. A host that stores templates elsewhere must link or edit that path. | A manifest parameter or an environment-resolved tool-data directory. |
+| **Nuclei template path** | `recon-nuclei` passes `-t /usr/local/share/nuclei-templates`; the installer places the pinned template tree there. A host that stores templates elsewhere must link or edit that path. | A manifest parameter or an environment-resolved tool-data directory. |
 | **Secret-scan input path** | `recon-trufflehog` scans the filesystem path a rule gives it. The sandbox is read-only, not read-confined; the shipped rules pass the run's `{out}` directory and rules are trusted code. | A kernel-enforced path root for filesystem instruments. |
 | **Output capture is capped** | Each stream is capped at 16 MiB; truncation is recorded in the result. A tool that prints more loses the tail. | Bounded head/tail with spill-to-disk. |
 
@@ -99,18 +113,18 @@ has on a real engagement.
 
 | Limit | Effect | What would close it |
 |---|---|---|
-| **No runtime sandbox probe** | The record says which sandbox was selected; it does not prove the sandbox isolates. A host without bwrap records `none` and requires an explicit opt-in. | A `medjed doctor` probe that runs a known escape check and records the result. |
+| **No runtime sandbox probe** | The record says which sandbox was selected; it does not prove the sandbox isolates. A host without bwrap or `sandbox-exec` records `none` and requires an explicit opt-in. | A `medjed doctor` probe that runs a known escape check and records the result. |
 | **No in-flight kill switch** | A running action is stopped by killing its process tree. The ledger records the decision and the result, not an operator abort. | A signal path that records an abort decision and terminates the sandbox group. |
 | **Credentials can appear in argv** | Tools such as `nxc` and `hashcat` accept secrets as flags, so a process listing during the run can see them. The ledger stores the action digest, but the argv is visible to the OS. | Secret injection by file descriptor or environment, with argv-free manifests. |
-| **bwrap is not a network sandbox** | The runner does not create a network namespace, because instruments need target access. It isolates the filesystem and process view, not the network. | A per-action network namespace with a proxy-only route. |
+| **No backend is a network sandbox** | Neither backend creates a network namespace, because instruments need target access. bwrap isolates the filesystem and process view; `sandbox-exec` on macOS confines writes only. Neither isolates the network. | A per-action network namespace with a proxy-only route. |
 | **Scratch is caller-chosen** | `medjed exec --scratch` binds the given directory writable into the sandbox. A caller that passes a system directory exposes it to the action; the shipped engines pass a per-engagement directory, and rules are trusted code. | A kernel-owned scratch root with path validation. |
-| **No hostile-code boundary claim** | bwrap reduces filesystem and process exposure; it is not asserted as a defense against a malicious instrument binary. An operator who installs a hostile tool has already crossed a trust boundary. | Signed instrument binaries and a stronger sandbox profile. |
+| **No hostile-code boundary claim** | bwrap reduces filesystem and process exposure; `sandbox-exec` reduces write exposure only. Neither is asserted as a defense against a malicious instrument binary. An operator who installs a hostile tool has already crossed a trust boundary. | Signed instrument binaries and a stronger sandbox profile. |
 
 ### Deep-dive and benchmark
 
 | Limit | Effect | What would close it |
 |---|---|---|
-| **Payload authority** | The kernel gates the network target; the remote command is a literal in `rules/deepdive/`. The corpus must be reviewed as code. There is no CLI flag for a command. The command transports serve only the `credential` and `lateral` classes, so a probe-class action cannot execute a command. | A typed payload grammar that the kernel can review independently. |
+| **Payload authority** | The kernel gates the network target; the remote command is a literal in `rules/deepdive/`. The corpus must be reviewed as code. There is no CLI flag for a command. The `{command}` transports serve `credential`, `lateral`, `privesc`, and `exfiltrate`; probe-class instruments run only fixed commands baked into their manifests, so a probe-class action cannot choose a command. | A typed payload grammar that the kernel can review independently. |
 | **Pivot scope** | The kernel judges the entry action's target (the foothold). The inner subnet is authorized in the RoE, but each inner command is not a separate kernel decision. | Per-command gating through the pivot session. |
 | **CIDR expansion** | A /24 is 254 host actions; `--max-hosts` bounds it. v1 keeps per-host gate decisions. | A kernel-native CIDR target with one decision per range. |
 | **Benchmark same-host trust** | A per-run flag nonce is not implemented. The runner requires the flag-pivot step, the foothold host, and an evidence blob containing the observed flag, but a compromised engine on the same host could fabricate a blob. | A nonce generated outside the engine and checked against the target's flag. |
@@ -139,8 +153,9 @@ These are gaps in the verification, not in the code paths above.
 ## 4. Compatibility and upgrade notes
 
 - Ledger schema and seal schema are versioned by the record fields and the
-  manifest metadata digest. A verifier that does not know a field must refuse
-  the artifact, not ignore it.
+  manifest metadata digest. The shipped verifier decodes the known schema and
+  ignores unknown fields; strict decoding that refuses an unknown field is a
+  hardening target, not current behavior.
 - Spend state without `state.key` and the `digest: hmac-sha256` marker is
   refused by design. Archive old state once; do not strip the marker.
 - Instrument manifests are data, but they are not a stable public API. A

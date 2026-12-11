@@ -34,7 +34,7 @@
       "target": "{session.host}",
       "params": {
         "path": "{session.path}",
-        "command": "sudo env id",
+        "command": "cmd=sudo env id",
         "timeout": 10
       }
     }

@@ -70,18 +70,24 @@ func Do(socket string, req Request, timeout time.Duration) (Reply, error) {
 		return Reply{}, fmt.Errorf("egress: connect %s: %w", socket, err)
 	}
 	defer conn.Close()
-	// The path check above is TOCTOU-prone; SO_PEERCRED proves the process on
-	// the other end of this connection is our uid even if the path was swapped.
-	if unixConn, ok := conn.(*net.UnixConn); ok {
-		if raw, err := unixConn.SyscallConn(); err == nil {
-			var cred *syscall.Ucred
-			_ = raw.Control(func(fd uintptr) {
-				cred, _ = syscall.GetsockoptUcred(int(fd), syscall.SOL_SOCKET, syscall.SO_PEERCRED)
-			})
-			if cred == nil || int(cred.Uid) != os.Geteuid() {
-				return Reply{}, fmt.Errorf("egress: control socket %s peer is not uid %d", socket, os.Geteuid())
-			}
-		}
+	// The path check above is TOCTOU-prone; the peer credential proves the
+	// process on the other end of this connection is our uid even if the path
+	// was swapped. The platform helper fails closed when it cannot answer.
+	unixConn, ok := conn.(*net.UnixConn)
+	if !ok {
+		return Reply{}, fmt.Errorf("egress: control socket %s is not a unix connection", socket)
+	}
+	raw, err := unixConn.SyscallConn()
+	if err != nil {
+		return Reply{}, fmt.Errorf("egress: control socket %s: %w", socket, err)
+	}
+	var peer int
+	var checked bool
+	if err := raw.Control(func(fd uintptr) { peer, checked = peerUID(fd) }); err != nil {
+		return Reply{}, fmt.Errorf("egress: control socket %s peer: %w", socket, err)
+	}
+	if !checked || peer != os.Geteuid() {
+		return Reply{}, fmt.Errorf("egress: control socket %s peer is not uid %d", socket, os.Geteuid())
 	}
 	if err := conn.SetDeadline(time.Now().Add(timeout)); err != nil {
 		return Reply{}, fmt.Errorf("egress: deadline: %w", err)

@@ -160,6 +160,12 @@ def compose_command(provider, compose_file, args):
 
 
 def ensure_backend():
+    if sys.platform == "darwin":
+        raise LabError(
+            "the benchmark lab requires a Linux host: it uses rootful Podman, "
+            "nftables and systemd, none of which macOS provides. Run it on a "
+            "Linux host or in a Linux VM."
+        )
     if shutil.which("sudo") is None:
         raise LabError(
             "sudo is not installed. The lab needs rootful Podman because rootless "
@@ -204,9 +210,7 @@ def ensure_image():
             "Load the local image (do not pull); the lab is offline."
         )
 
-    scratch = Path("/tmp/opencode")
-    if not scratch.is_dir():
-        scratch = Path(tempfile.gettempdir())
+    scratch = Path(tempfile.gettempdir())
     scratch.mkdir(parents=True, exist_ok=True)
     tar = scratch / "medjed-kali-recon.tar"
     if shutil.disk_usage(scratch).free < 9 * 1024**3:

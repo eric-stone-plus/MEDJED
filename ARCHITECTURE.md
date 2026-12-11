@@ -18,7 +18,7 @@ by construction, including the calling agent. A request that claims
 `requested_by: "operator"` is recorded, not believed.
 ```
  host agent ── CLI JSON / MCP ──► medjed kernel (Go, stdlib only)
-                                  RoE → gate → argv → bwrap runner
+                                  RoE → gate → argv → sandbox runner
                                    │       │           │
                                    │       └─► ledger ─┴─► seal
                                    └─ proxy (HTTP/CONNECT) ─┐
@@ -128,8 +128,10 @@ clean suffix truncation: a prefix of a valid chain still verifies on its own, bu
 it no longer matches the anchor. An append re-reads and verifies the whole chain
 under an advisory file lock, writes the record, fsyncs it, then updates the head
 atomically; if the head write fails, the record is rolled back. A refusal is
-evidence too: an execution without a preceding allow is a broken chain and is
-refused by verification.
+evidence too: the kernel appends the decision record before it runs an action,
+but ledger verification checks the hash chain and head anchor, not
+decision/result ordering; a result without a decision is a writer defect, not a
+verification failure.
 
 The seal is a manifest over the final ledger bytes. It records the ledger
 basename, whole-file SHA-256, record count, final chain hash, engagement, RoE
@@ -154,8 +156,18 @@ writable bind of the scratch directory, `--proc`, and `--dev`. This isolates the
 filesystem view and the process/IPC/UTS namespaces. It does not create a network
 namespace, because instruments need target access; network reachability is
 governed by the gate and, when configured, the egress plane. The runner records
-`sandbox: "bwrap"` or `"none"` in every result, and an unsandboxed run requires
-an explicit opt-in.
+`sandbox: "bwrap"` or `"none"` in every result (and `"sandbox-exec"` on macOS,
+below), and an unsandboxed run requires an explicit opt-in.
+
+On macOS, where bubblewrap does not exist, the runner falls back to
+`sandbox-exec` with a generated SBPL profile that is default-allow and denies
+`file-write*` everywhere except the scratch directory and `/dev`. Reads, process
+execution, network access, and `mach-lookup` (needed for TLS trust evaluation)
+stay available. That is write containment, not the namespace isolation
+bubblewrap provides: the process keeps the host PID and IPC view. The result
+records `sandbox: "sandbox-exec"` so a reader can tell the two apart, and an
+explicit internal bwrap request still fails on a host without bubblewrap rather
+than silently downgrading.
 
 ## 8. Recording proxy
 
@@ -180,13 +192,15 @@ re-check. Denials are recorded with their reason.
 ## 9. Python engines
 
 The four engines are Python 3.11+ packages that use only the standard library.
-They never open a target socket and never build argv. Each calls
+They never open a target socket and never build argv. Recon, spend, and
+deep-dive call
 `medjed exec --roe ROE --action - --ledger DIR --evidence DIR` (plus optional
-approval, lane, and timeout flags) with a typed action document and treats the
+approval, lane, and timeout flags) with a typed action document and treat the
 exit contract as authoritative. The action JSON goes to stdin. Exit `3`/`4` is a
 denial or an unmet approval and is surfaced as a typed error. Exit `1` with a
 valid result means the instrument failed; the engine records an oracle failure
-rather than pretending the action did not happen.
+rather than pretending the action did not happen. Intel is read-only and does
+not call `medjed exec`.
 
 **Recon** is the breadth engine: 48 rules, 30 parsers, and a six-beat loop of
 observe, merge, verify, replan, gate, and report. Rules render typed actions, the

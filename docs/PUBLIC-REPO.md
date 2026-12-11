@@ -64,8 +64,10 @@ not carry its own release rationale.
 ## Decisions to confirm before the first push
 
 1. **Remote identity.** Documentation links currently use
-   `github.com/eric-stone-plus/MEDJED`. Change them if the repository will live
-   under a different owner or name.
+   `github.com/eric-stone-plus/MEDJED`. The repository has not been pushed yet,
+   so those links (clone URL, badge, notice, advisory and Pages links) resolve
+   only after the first push. Change them if the repository will live under a
+   different owner or name.
 2. **Copyright holder.** `NOTICE` says "the medjed contributors". Replace it
    with a legal entity or keep the collective form.
 3. **Benchmark artifacts.** The snapshot omits all results. Publish a separate
@@ -82,5 +84,17 @@ not carry its own release rationale.
 - `make check` — Go tests, vet, gofmt, and all Python suites.
 - `make build` — kernel binary.
 - `make landing` — end-to-end CLI path through the kernel.
-- `scripts/install-tools.sh --check` — every expected instrument binary.
-- `medjed doctor` — 48/48 tools, all engine, rule, sandbox, and egress checks.
+- `scripts/install-tools.sh --check` — prerequisite status plus the 16 tools it
+  provisions (the instrument matrix in `INSTRUMENTS.md` is larger).
+- `medjed doctor` — 19 readiness checks (home, Python, the four engine
+  packages, the sandbox backend, the RoE profile, rule and instrument counts,
+  corpus counts, state directories, the egress binary and socket, the proxy, and
+  a warm-up gate/exec round trip) plus the 48-entry instrument tool matrix. On
+  the original Fedora host the matrix was 48/48; a fresh macOS host reports the
+  tools `scripts/install-tools.sh` has not installed yet as warnings, not
+  failures.
+
+The original run was on Fedora Linux with bubblewrap. The macOS adaptation was
+verified on macOS 15.8.3 x86_64: `make check` and `make landing` pass with
+`sandbox-exec` as the runner backend, and `make egress` refuses because
+CAUSEWAY's data plane is Linux-only.

@@ -18,6 +18,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"sort"
 	"strings"
 	"time"
@@ -128,12 +129,8 @@ func Run(opt Options) Report {
 		}
 	}
 
-	if path, err := exec.LookPath("bwrap"); err != nil {
-		add("sandbox", "warn", "bwrap not found; exec fails closed unless --unsafe-direct is recorded")
-	} else {
-		out, _ := exec.Command(path, "--version").CombinedOutput()
-		add("sandbox", "ok", strings.TrimSpace(string(out)))
-	}
+	sandboxStatus, sandboxDetail := sandboxCheck()
+	add("sandbox", sandboxStatus, sandboxDetail)
 
 	roePath := opt.Roe
 	if roePath == "" && home != "" {
@@ -238,7 +235,11 @@ func Run(opt Options) Report {
 		}
 	}
 	if causeway == "" {
-		add("egress.binary", "warn", "causeway not found (build egress/ or install causeway)")
+		if runtime.GOOS == "darwin" {
+			add("egress.binary", "warn", "causeway is Linux-only; egress is unavailable on macOS (the built-in proxy still works)")
+		} else {
+			add("egress.binary", "warn", "causeway not found (build egress/ or install causeway)")
+		}
 	} else {
 		out, err := exec.Command(causeway, "--build-info").CombinedOutput()
 		if err != nil {
@@ -315,6 +316,26 @@ func discoverEgressSocket(home string) string {
 		}
 	}
 	return ""
+}
+
+// sandboxCheck reports the isolation the runner will actually use. bwrap is
+// the full namespace sandbox; on macOS sandbox-exec is a write-containment
+// fallback without PID/IPC namespaces, and the detail says so.
+func sandboxCheck() (string, string) {
+	if path, err := exec.LookPath("bwrap"); err == nil {
+		out, _ := exec.Command(path, "--version").CombinedOutput()
+		return "ok", strings.TrimSpace(string(out))
+	}
+	if runtime.GOOS == "darwin" {
+		if path, err := exec.LookPath("sandbox-exec"); err == nil {
+			out, err := exec.Command(path, "-p", "(version 1)(allow default)", "/usr/bin/true").CombinedOutput()
+			if err != nil {
+				return "warn", fmt.Sprintf("sandbox-exec found but its probe failed: %v: %s", err, strings.TrimSpace(string(out)))
+			}
+			return "ok", "sandbox-exec (write containment; no PID/IPC namespace)"
+		}
+	}
+	return "warn", "no sandbox found; exec fails closed unless --unsafe-direct is recorded"
 }
 
 func writableDir(dir string) error {

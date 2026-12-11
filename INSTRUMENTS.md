@@ -115,7 +115,7 @@ the answer is "see upstream", not an assumption.
 | `certipy` | certipy | probe, credential, exploit | write | no |
 | `ldapsearch` | ldapsearch | probe, credential | read | no |
 | `smbclient` | smbclient | probe, credential | read | no |
-| `recon-enum4linux` | enum4linux | scan | read | no |
+| `recon-enum4linux` | enum4linux-ng | scan | read | no |
 
 ## Remote access and tunnelling
 
@@ -157,7 +157,8 @@ project's license or redistribution terms:
   Arjun, jsluice, graphw00f, git-dumper, TruffleHog, Kiterunner (`kr`), Nuclei,
   SQLMap, Dalfox, jwt_tool, h2csmuggler, curl.
 - Credentials and AD: Hydra, Hashcat, John the Ripper, Kerbrute, NetExec
-  (`nxc`), Certipy, OpenLDAP (`ldapsearch`), Samba (`smbclient`), enum4linux.
+  (`nxc`), Certipy, OpenLDAP (`ldapsearch`), Samba (`smbclient`),
+  enum4linux-ng.
 - Remote access: OpenSSH (`ssh`), Chisel, Evil-WinRM, Redis (`redis-cli`).
 
 Each project's repository is the authority for its license, version, and

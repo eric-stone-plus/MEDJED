@@ -1,8 +1,8 @@
 """Command-line surface for the recon package.
 
 The kernel binary is the operator surface in production; this module is the
-directly callable development surface and the place where path defaults from
-TOOLKIT-PLAN section 5.6 live.
+directly callable development surface and the place where the default paths
+live.
 """
 
 from __future__ import annotations

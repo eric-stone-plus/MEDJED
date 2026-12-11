@@ -34,7 +34,7 @@
       "target": "{session.host}",
       "params": {
         "path": "{session.path}",
-        "command": "sudo LESSOPEN='|id %s' less /etc/passwd",
+        "command": "cmd=sudo LESSOPEN='|id %s' less /etc/passwd",
         "timeout": 10
       }
     }

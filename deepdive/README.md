@@ -1,7 +1,7 @@
 # medjed deep-dive engine
 
 Deterministic phase templates for the deep-dive layer described in
-`docs/DEEPDIVE.md`. The package uses only the Python standard library. It never
+`DEEPDIVE.md`. The package uses only the Python standard library. It never
 opens a target socket itself: every target action is a typed `medjed exec`
 call, so the kernel keeps the RoE, scope, ledger, evidence, and seal.
 

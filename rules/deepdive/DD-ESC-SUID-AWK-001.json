@@ -34,7 +34,7 @@
       "target": "{session.host}",
       "params": {
         "path": "{session.path}",
-        "command": "awk 'BEGIN{system(\"id\")}'",
+        "command": "cmd=awk 'BEGIN{system(\"id\")}'",
         "timeout": 10
       }
     }

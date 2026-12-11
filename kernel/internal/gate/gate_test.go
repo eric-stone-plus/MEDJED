@@ -74,7 +74,7 @@ func grant(t *testing.T, a action.Action, at time.Time, ttl time.Duration) *appr
 	}
 	if err := st.Add(approval.Grant{
 		Engagement: a.Engagement, Scope: approval.ScopeAction, ActionID: a.ID, ActionDigest: a.Digest(),
-		By: "eric", At: at, ExpiresAt: at.Add(ttl), Note: "test",
+		By: "operator", At: at, ExpiresAt: at.Add(ttl), Note: "test",
 	}); err != nil {
 		t.Fatalf("add grant: %v", err)
 	}
@@ -89,7 +89,7 @@ func grantClass(t *testing.T, engagement string, kind action.Kind, at time.Time,
 	}
 	if err := st.Add(approval.Grant{
 		Engagement: engagement, Scope: approval.ScopeClass, Kind: string(kind),
-		By: "eric", At: at, ExpiresAt: at.Add(ttl), Note: "class grant",
+		By: "operator", At: at, ExpiresAt: at.Add(ttl), Note: "class grant",
 	}); err != nil {
 		t.Fatalf("add class grant: %v", err)
 	}

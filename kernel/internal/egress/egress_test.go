@@ -40,8 +40,20 @@ func serve(t *testing.T, socket string, reply string) <-chan string {
 	return seen
 }
 
+// shortDir keeps a unix socket path under Darwin's 104-byte sun_path limit.
+// t.TempDir() embeds the test name under /var/folders and can exceed it.
+func shortDir(t *testing.T) string {
+	t.Helper()
+	dir, err := os.MkdirTemp("/tmp", "mjeg-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	return dir
+}
+
 func TestDoRoundTrip(t *testing.T) {
-	dir := t.TempDir()
+	dir := shortDir(t)
 	socket := filepath.Join(dir, "control.sock")
 	seen := serve(t, socket, `{"ok":true,"status":{"class":"web","node":"n1"}}`)
 	reply, err := Do(socket, Request{Cmd: "status", Class: "web"}, 2*time.Second)
@@ -65,7 +77,7 @@ func TestDoRoundTrip(t *testing.T) {
 }
 
 func TestDoRefusesGroupAccessibleSocket(t *testing.T) {
-	dir := t.TempDir()
+	dir := shortDir(t)
 	socket := filepath.Join(dir, "control.sock")
 	serve(t, socket, `{"ok":true}`)
 	if err := os.Chmod(socket, 0o666); err != nil {
@@ -84,7 +96,7 @@ func TestDoMissingSocket(t *testing.T) {
 }
 
 func TestPingReportsRefusal(t *testing.T) {
-	dir := t.TempDir()
+	dir := shortDir(t)
 	socket := filepath.Join(dir, "control.sock")
 	serve(t, socket, `{"ok":false,"error":"not elected"}`)
 	err := Ping(socket, 2*time.Second)

@@ -85,7 +85,7 @@ in the rule file.
 | `R-CTX-FFUF-403-001` | `ffuf -u {url}/FUZZ -w {wordlist_dir}/common-paths.txt -mc 200,201,204,301,302 -t 2 -p 0.5-2.0 -timeout 10 -H 'User-Agent: {ua}' -json -noninteractive` | `recon-ffuf` / scan / `{url}/FUZZ` |
 | `R-CTX-JS-001` | `jsluice urls -H 'User-Agent: {ua}' {url}` | `recon-jsluice` / probe / `{url}` |
 | `R-CTX-ROBOTS-001` | `curl -sS -m 8 -H 'User-Agent: {ua}' {url}/robots.txt` | `recon-curl` / probe / `{url}/robots.txt` |
-| `R-CTX-SMB-001` | `enum4linux -A -t 15 {host}` | `recon-enum4linux` / scan / `{host}` |
+| `R-CTX-SMB-001` | `enum4linux-ng -A -t 15 {host}` | `recon-enum4linux` / scan / `{host}` |
 | `R-CTX-WAF-001` | `curl -m 8 -sS -D - -o /dev/null -H 'User-Agent: {ua}' {url}` | `recon-curl` / probe / `{url}` |
 | `R-RECON-AI-PORTS-001` | `nmap -sT -sV --version-intensity 2 -T2 -Pn -p 1234,3001,3080,4000,7860,8786,8787,8788,8789,11434,18899 --max-rate 20 --scan-delay 1s --host-timeout 120s -oX - {host}` | `recon-nmap` / scan / `{host}` |
 | `R-RECON-DNSRECON-001` | `dnsrecon -d {domain} -t std -a --threads 1 --disable_check_recursion --disable_check_bindversion` | `recon-dnsrecon` / probe / `{host}` |

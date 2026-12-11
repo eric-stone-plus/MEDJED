@@ -34,7 +34,7 @@
       "target": "{session.host}",
       "params": {
         "path": "{session.path}",
-        "command": "sudo bash -c id",
+        "command": "cmd=sudo bash -c id",
         "timeout": 10
       }
     }

@@ -9,6 +9,16 @@ LDFLAGS := -s -w \
 PYTHON ?= python3
 PREFIX ?= $(HOME)/.local
 SHARE := $(PREFIX)/share/medjed
+UNAME_S := $(shell uname -s)
+
+# CAUSEWAY's dataplane links Linux resolver symbols (__h_errno_location) and
+# supervises Linux adapter binaries, so the egress plane is not built on macOS.
+# The kernel, engines and built-in proxy work on both platforms.
+ifeq ($(UNAME_S),Darwin)
+CAUSEWAY :=
+else
+CAUSEWAY := bin/causeway
+endif
 
 .PHONY: build test vet race py-test egress landing install clean check benchmark
 
@@ -35,24 +45,33 @@ py-test:
 	cd deepdive && $(PYTHON) -m unittest discover -s tests -t .
 	cd benchmark && $(PYTHON) -m unittest discover -s tests -t .
 
-# CAUSEWAY's build.rs normally requires a Git checkout to stamp its identity.
-# The script supplies the vendored commit explicitly, so the build also works
-# from a source snapshot; VENDORED.md records the upstream commit.
+# CAUSEWAY's build.rs insists on a Git checkout to stamp its identity, so
+# build-causeway.sh supplies the vendored commit explicitly instead of relying
+# on the surrounding tree being a checkout.
 egress:
+ifeq ($(UNAME_S),Darwin)
+	@echo "CAUSEWAY's dataplane is Linux-only; egress is not built on macOS" >&2; exit 2
+else
 	bash scripts/build-causeway.sh
+endif
 
 landing: build
 	bash scripts/landing.sh
 
-# install ships the reviewed causeway binary. The file target builds it only
-# when the tree does not have one (a clean checkout); a present binary is never
-# rebuilt, so a seat install stays fast and uses the reviewed bytes.
+# install ships the reviewed causeway binary on Linux. The file target builds
+# it only when the tree does not have one (a clean checkout); a present binary
+# is never rebuilt, so a seat install stays fast and uses the reviewed bytes.
 bin/causeway:
+ifeq ($(UNAME_S),Darwin)
+	@echo "CAUSEWAY's dataplane is Linux-only; egress is not built on macOS" >&2; exit 2
+else
 	bash scripts/build-causeway.sh
+endif
 
-install: build bin/causeway
-	install -Dm755 bin/medjed $(PREFIX)/bin/medjed
-	install -Dm755 bin/causeway $(PREFIX)/bin/causeway
+install: build $(CAUSEWAY)
+	install -d $(PREFIX)/bin
+	install -m 0755 bin/medjed $(PREFIX)/bin/medjed
+	@if [ -n "$(CAUSEWAY)" ]; then install -m 0755 bin/causeway $(PREFIX)/bin/causeway; else echo "causeway: Linux-only; skipped on macOS"; fi
 	install -d $(SHARE)
 	cp -R recon spend intel deepdive rules instruments corpus roe $(SHARE)/
 	find $(SHARE) -name __pycache__ -type d -prune -exec rm -rf {} +

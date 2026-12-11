@@ -34,7 +34,7 @@
       "target": "{session.host}",
       "params": {
         "path": "{session.path}",
-        "command": "sudo -n /usr/bin/find /tmp -maxdepth 0 -exec id \\;",
+        "command": "cmd=sudo -n /usr/bin/find /tmp -maxdepth 0 -exec id \\;",
         "timeout": 10
       }
     }

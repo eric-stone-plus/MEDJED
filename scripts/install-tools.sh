@@ -1,22 +1,24 @@
 #!/usr/bin/env bash
 # install-tools.sh — prepare the external toolchain medjed's deep-dive
-# instruments call. Fedora-first and idempotent.
+# instruments call. Fedora and macOS (Homebrew), idempotent.
 #
 # Usage:
 #   scripts/install-tools.sh --check   # report only; exit 1 if a tool is missing
 #   scripts/install-tools.sh           # install what is missing
 #
-# Distro packages go through `sudo dnf`. Every other write stays under
-# ~/.local or ~/.local/share. The script never starts Causeway, scans a
-# target, or reads credentials.
+# System packages go through `sudo dnf` on Fedora or `brew` on macOS. Every
+# other write stays under ~/.local or ~/.local/share. The script never starts
+# Causeway, scans a target, or reads credentials.
 #
 # Pinned upstream sources (verified 2026-12-10):
 #   enum4linux master commit 0a5b7d48a97bbda648aaf7ace47a9e4f736ef8d7
 #     script sha256 afd9ed8ce5c4256fbb79f146a35ced1dfd08f5e98a68fd2030380cb8bfeb50ff
 #   NetExec commit 06039968952c08042a91c05194c5fe4864b2436a
-#   RustScan 2.4.1 x86_64 release zip
-#     zip sha256 f3a4365d939e3b81f25ba8c37852ce9ac9e938c3cc882c5b3e6fff6152c740be
-#     binary sha256 8a507fbd1821746ce747dcce6c2c4cfa0c6aff9c4d1095967a4c2707db6d1b41
+#   RustScan 2.4.1 x86_64 release zip (Linux and macOS assets)
+#     Linux zip sha256 f3a4365d939e3b81f25ba8c37852ce9ac9e938c3cc882c5b3e6fff6152c740be
+#     Linux binary sha256 8a507fbd1821746ce747dcce6c2c4cfa0c6aff9c4d1095967a4c2707db6d1b41
+#     macOS zip sha256 fe31399b51c052279ac30038fb825947ed43dd81960ea3c97d4f201129e8553a
+#     macOS binary sha256 43593af744081e164f4c6ef62bf0910306e1c23ef47833ee4f2fed13c6243b02
 #   h2cSmuggler master commit 7ea573a9b13bfce6d0f5d4a96a82e637a9dafe2e
 #     script sha256 9a9999fffd585878d9247817a2285cd7937d28b00458f4a7bd6bec2819ec7dee
 #   nuclei-templates v10.5.4 tag zip (codeload)
@@ -68,12 +70,15 @@ H2CSMUGGLER_DIR="$LOCAL_SHARE/medjed-tools/h2csmuggler"
 NUCLEI_TEMPLATES_VERSION=10.5.4
 NUCLEI_TEMPLATES_SHA256=eafbbda9fa5a59451860076a32896487006d93d794ffb39300b70f2dd9bfde12
 NUCLEI_TEMPLATES_URL="https://codeload.github.com/projectdiscovery/nuclei-templates/zip/refs/tags/v${NUCLEI_TEMPLATES_VERSION}"
-NUCLEI_TEMPLATES_DIR=/usr/share/nuclei-templates
+NUCLEI_TEMPLATES_DIR=/usr/local/share/nuclei-templates
 
 RUSTSCAN_VERSION=2.4.1
 RUSTSCAN_ZIP_SHA256=f3a4365d939e3b81f25ba8c37852ce9ac9e938c3cc882c5b3e6fff6152c740be
 RUSTSCAN_BIN_SHA256=8a507fbd1821746ce747dcce6c2c4cfa0c6aff9c4d1095967a4c2707db6d1b41
 RUSTSCAN_URL="https://github.com/RustScan/RustScan/releases/download/${RUSTSCAN_VERSION}/x86_64-linux-rustscan.tar.gz.zip"
+RUSTSCAN_MACOS_ZIP_SHA256=fe31399b51c052279ac30038fb825947ed43dd81960ea3c97d4f201129e8553a
+RUSTSCAN_MACOS_BIN_SHA256=43593af744081e164f4c6ef62bf0910306e1c23ef47833ee4f2fed13c6243b02
+RUSTSCAN_MACOS_URL="https://github.com/RustScan/RustScan/releases/download/${RUSTSCAN_VERSION}/x86_64-macos-rustscan.tar.gz.zip"
 
 # name | provider | command names (comma separated)
 TOOL_SPECS=(
@@ -99,16 +104,54 @@ warn() { printf 'warning: %s\n' "$*" >&2; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
+case "$(uname -s)" in
+  Darwin) PKG_MGR=brew ;;
+  Linux)  PKG_MGR=dnf ;;
+  *)      PKG_MGR="" ;;
+esac
+
+# The pipx tools need a modern interpreter. Prefer an explicit override, then
+# the newest python3 the operator's PATH resolves; the version check keeps a
+# system python3 older than 3.11 from being selected.
+python_version_ok() {
+  [ -n "$1" ] && "$1" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' >/dev/null 2>&1
+}
+
+if [ -n "${MEDJED_PYTHON:-}" ]; then
+  if python_version_ok "$MEDJED_PYTHON"; then
+    PYTHON_BIN=$MEDJED_PYTHON
+  else
+    warn "MEDJED_PYTHON is not a Python 3.11+ interpreter: $MEDJED_PYTHON"
+    PYTHON_BIN=""
+  fi
+else
+  PYTHON_BIN=""
+  for candidate in python3.13 python3.12 python3.11 python3; do
+    if have "$candidate"; then
+      candidate_path=$(command -v "$candidate")
+      if python_version_ok "$candidate_path"; then
+        PYTHON_BIN=$candidate_path
+        break
+      fi
+    fi
+  done
+fi
+
+python_ok() {
+  python_version_ok "$PYTHON_BIN"
+}
+
 usage() {
   printf '%s\n' \
     'usage: scripts/install-tools.sh [--check] [--help]' \
     '' \
-    '  (no arguments)  install missing tools (Fedora-first)' \
+    '  (no arguments)  install missing tools (Fedora dnf or macOS Homebrew)' \
     '  --check         print tool status; exit 1 if any tool is missing' \
     '  --help          show this help' \
     '' \
-    'Distro packages use sudo dnf. User-space writes stay under ~/.local and' \
-    '~/.local/share. The script never starts Causeway, scans, or reads credentials.'
+    'System packages use sudo dnf on Fedora or brew on macOS. User-space' \
+    'writes stay under ~/.local and ~/.local/share. The script never starts' \
+    'Causeway, scans, or reads credentials.'
 }
 
 cleanup() {
@@ -133,9 +176,17 @@ make_stage() {
   fi
 }
 
+hash_file() {
+  if have sha256sum; then
+    sha256sum "$1"
+  else
+    shasum -a 256 "$1"
+  fi
+}
+
 verify_sha256() { # file expected label
   local actual
-  if ! actual=$(sha256sum "$1" 2>/dev/null); then
+  if ! actual=$(hash_file "$1" 2>/dev/null); then
     warn "$3: cannot hash $1"
     return 1
   fi
@@ -169,22 +220,39 @@ ensure_local_dirs() {
 
 report_prereqs() {
   local p detail
+  local prereqs="go pipx python3 ruby gem curl unzip tar perl smbclient git sudo cargo"
+  if [ "$PKG_MGR" = "brew" ]; then
+    prereqs="$prereqs brew"
+  else
+    prereqs="$prereqs dnf"
+  fi
   printf 'PREREQUISITES\n'
   printf '%-14s %-9s %s\n' "TOOL" "STATUS" "DETAIL"
   printf '%-14s %-9s %s\n' "----" "------" "------"
-  for p in go pipx python3.12 ruby gem curl unzip tar perl smbclient git sudo dnf cargo; do
+  for p in $prereqs; do
     case "$p" in
       go) detail="kerbrute" ;;
-      pipx|python3.12) detail="pipx tools" ;;
+      pipx|python3) detail="pipx tools (Python 3.11+)" ;;
       ruby|gem) detail="evil-winrm" ;;
       curl) detail="enum4linux/rustscan downloads" ;;
       unzip|tar) detail="rustscan release" ;;
       perl|smbclient) detail="enum4linux runtime" ;;
       git) detail="NetExec source" ;;
       sudo|dnf) detail="distro packages" ;;
+      brew) detail="macOS packages" ;;
       cargo) detail="rustscan fallback (optional)" ;;
       *) detail="" ;;
     esac
+    if [ "$p" = "python3" ]; then
+      # `have python3` is true for the 3.9 that macOS ships; the pipx tools
+      # need 3.11+, so report the interpreter the script will actually use.
+      if python_ok; then
+        printf '%-14s %-9s %s\n' "$p" "present" "$PYTHON_BIN"
+      else
+        printf '%-14s %-9s %s\n' "$p" "missing" "$detail"
+      fi
+      continue
+    fi
     if have "$p"; then
       printf '%-14s %-9s %s\n' "$p" "present" "$(command -v "$p")"
     else
@@ -233,7 +301,20 @@ report_tools() { # strict: 1 = --check, 0 = install summary
       fi
     else
       status="missing"
-      detail="$provider"
+      case "$provider" in
+        dnf:*)
+          if [ "$PKG_MGR" = "brew" ]; then
+            case "$name" in
+              john) detail="brew:john-jumbo" ;;
+              redis-cli) detail="brew:redis (or valkey)" ;;
+              *) detail="brew:${provider#dnf:}" ;;
+            esac
+          else
+            detail="$provider"
+          fi
+          ;;
+        *) detail="$provider" ;;
+      esac
       if [ "$name" = "rustscan" ]; then
         status="missing*"
         missing_optional=1
@@ -262,7 +343,7 @@ report_notes() {
     printf 'note: %s is not on PATH; add it to your shell profile.\n' "$LOCAL_BIN"
   fi
   if ! have pipx; then
-    printf 'note: pipx is missing; install mode adds it via dnf.\n'
+    printf 'note: pipx is missing; install mode adds it via dnf or a private venv.\n'
   fi
   if ! have git && ! have nxc; then
     printf 'note: git is missing; NetExec (nxc) is installed from its Git repository.\n'
@@ -290,11 +371,81 @@ link_redis_cli() {
 }
 
 install_base_packages() {
+  if [ "$PKG_MGR" = "brew" ]; then
+    if ! have brew; then
+      warn "brew not found; skipping Homebrew packages"
+      return 1
+    fi
+    # formula:command pairs. `john-jumbo` provides `john`; `samba` is keg-only,
+    # so its command is linked below when needed.
+    local specs=(
+      "hydra:hydra"
+      "hashcat:hashcat"
+      "john-jumbo:john"
+      "gobuster:gobuster"
+      "nuclei:nuclei"
+      "redis:redis-cli"
+      "ruby:ruby"
+      "samba:smbclient"
+      "perl:perl"
+    )
+    local failed=()
+    local spec formula cmd
+    for spec in "${specs[@]}"; do
+      formula=${spec%%:*}
+      cmd=${spec#*:}
+      if [ "$formula" = "ruby" ]; then
+        if have ruby && have gem; then
+          continue
+        fi
+      elif [ "$formula" = "john-jumbo" ]; then
+        # A plain `john` from another source lacks the jumbo formats the
+        # credential instrument expects, so require the Homebrew formula.
+        if brew list --versions john-jumbo >/dev/null 2>&1; then
+          continue
+        fi
+      elif [ "$formula" = "samba" ]; then
+        # samba is keg-only, so `have smbclient` stays false until the link
+        # below runs; check the formula instead of reinstalling it.
+        if brew list --versions samba >/dev/null 2>&1; then
+          continue
+        fi
+      elif have "$cmd"; then
+        continue
+      fi
+      printf 'Homebrew: installing %s\n' "$formula"
+      if ! brew install "$formula"; then
+        warn "brew install $formula failed"
+        failed+=("$formula")
+      fi
+    done
+    # openldap and samba are keg-only on Homebrew; expose the commands the
+    # installer and instruments expect without forcing a global link.
+    if ! have ldapsearch && have brew; then
+      local ldap_prefix
+      ldap_prefix=$(brew --prefix openldap 2>/dev/null || true)
+      if [ -n "$ldap_prefix" ] && [ -x "$ldap_prefix/bin/ldapsearch" ]; then
+        ln -sfn "$ldap_prefix/bin/ldapsearch" "$LOCAL_BIN/ldapsearch"
+      fi
+    fi
+    if ! have smbclient && have brew; then
+      local samba_prefix
+      samba_prefix=$(brew --prefix samba 2>/dev/null || true)
+      if [ -n "$samba_prefix" ] && [ -x "$samba_prefix/bin/smbclient" ]; then
+        ln -sfn "$samba_prefix/bin/smbclient" "$LOCAL_BIN/smbclient"
+      fi
+    fi
+    if [ "${#failed[@]}" -gt 0 ]; then
+      warn "Homebrew packages failed: ${failed[*]}"
+      return 1
+    fi
+    return 0
+  fi
   if ! have dnf || ! have sudo; then
     warn "dnf/sudo not available; skipping distro packages"
     return 1
   fi
-  local packages=(hydra hashcat john openldap-clients gobuster nuclei pipx ruby python3.12 samba-client perl)
+  local packages=(hydra hashcat john openldap-clients gobuster nuclei pipx ruby python3.12 samba-client perl bubblewrap)
   local missing=()
   local pkg cmd
   for pkg in "${packages[@]}"; do
@@ -308,6 +459,7 @@ install_base_packages() {
     case "$pkg" in
       openldap-clients) cmd="ldapsearch" ;;
       samba-client) cmd="smbclient" ;;
+      bubblewrap) cmd="bwrap" ;;
       *) cmd="$pkg" ;;
     esac
     if ! have "$cmd"; then
@@ -337,6 +489,20 @@ install_redis_cli() {
   if have valkey-cli; then
     link_redis_cli || return 1
     return 0
+  fi
+  if [ "$PKG_MGR" = "brew" ] && have brew; then
+    if brew install redis || brew install valkey; then
+      if have redis-cli; then
+        printf 'redis-cli: present (%s)\n' "$(command -v redis-cli)"
+        return 0
+      fi
+      if have valkey-cli; then
+        link_redis_cli || return 1
+        return 0
+      fi
+    fi
+    warn "redis-cli: brew install redis/valkey failed; install it manually"
+    return 1
   fi
   if ! have dnf || ! have sudo; then
     warn "redis-cli: dnf/sudo not available; install valkey or redis-cli manually"
@@ -402,19 +568,20 @@ ensure_pipx() {
   if have pipx; then
     return 0
   fi
-  if dnf_has_pkg pipx; then
+  if [ "$PKG_MGR" != "brew" ] && dnf_has_pkg pipx; then
     dnf_install pipx || true
     if have pipx; then
       return 0
     fi
   fi
-  # Fedora mirrors occasionally publish a pipx build that 404s. A private
-  # venv is a small, reliable fallback and keeps the same PIPX_* layout.
-  if [ -x /usr/bin/python3.12 ]; then
+  # Fedora mirrors occasionally publish a pipx build that 404s, and macOS has
+  # no Intel bottle for pipx. A private venv is a small, reliable fallback and
+  # keeps the same PIPX_* layout.
+  if python_ok; then
     local venv="$LOCAL_SHARE/pipx-venv"
     if [ ! -x "$venv/bin/pipx" ]; then
-      printf 'pipx: dnf unavailable; bootstrapping %s\n' "$venv"
-      /usr/bin/python3.12 -m venv "$venv" || return 1
+      printf 'pipx: no package available; bootstrapping %s\n' "$venv"
+      "$PYTHON_BIN" -m venv "$venv" || return 1
       "$venv/bin/pip" install --upgrade pip >/dev/null 2>&1 || true
       "$venv/bin/pip" install pipx || return 1
     fi
@@ -433,8 +600,8 @@ install_netexec() {
   if ! ensure_pipx; then
     return 1
   fi
-  if [ ! -x /usr/bin/python3.12 ]; then
-    warn "/usr/bin/python3.12 not found; cannot install netexec"
+  if ! python_ok; then
+    warn "a Python 3.11+ interpreter is required; set MEDJED_PYTHON or install python3.12"
     return 1
   fi
   if ! have git; then
@@ -449,15 +616,15 @@ install_netexec() {
   # pinned commit is the version verified on this host.
   printf 'nxc: pipx install NetExec@%s\n' "$NETEXEC_COMMIT"
   if [ -d "$PIPX_HOME/venvs/netexec" ]; then
-    if ! pipx reinstall --python /usr/bin/python3.12 netexec; then
-      if ! pipx install --force --python /usr/bin/python3.12 "$NETEXEC_URL"; then
+    if ! pipx reinstall --python "$PYTHON_BIN" netexec; then
+      if ! pipx install --force --python "$PYTHON_BIN" "$NETEXEC_URL"; then
         warn "pipx reinstall NetExec failed"
         return 1
       fi
     fi
   else
-    if ! pipx install --python /usr/bin/python3.12 "$NETEXEC_URL"; then
-      if ! pipx reinstall --python /usr/bin/python3.12 netexec; then
+    if ! pipx install --python "$PYTHON_BIN" "$NETEXEC_URL"; then
+      if ! pipx reinstall --python "$PYTHON_BIN" netexec; then
         warn "pipx install NetExec failed"
         return 1
       fi
@@ -480,8 +647,8 @@ install_pipx_tool() { # package binary
     warn "pipx not found; cannot install $pkg"
     return 1
   fi
-  if [ ! -x /usr/bin/python3.12 ]; then
-    warn "/usr/bin/python3.12 not found; cannot install $pkg"
+  if ! python_ok; then
+    warn "a Python 3.11+ interpreter is required; set MEDJED_PYTHON or install python3.12"
     return 1
   fi
   if ! mkdir -p "$PIPX_HOME" "$PIPX_BIN_DIR" "$PIP_CACHE_DIR"; then
@@ -489,17 +656,17 @@ install_pipx_tool() { # package binary
     return 1
   fi
   if [ -d "$PIPX_HOME/venvs/$pkg" ]; then
-    printf '%s: reinstalling with /usr/bin/python3.12\n' "$pkg"
-    if ! pipx reinstall --python /usr/bin/python3.12 "$pkg"; then
-      if ! pipx install --force --python /usr/bin/python3.12 "$pkg"; then
+    printf '%s: reinstalling with %s\n' "$pkg" "$PYTHON_BIN"
+    if ! pipx reinstall --python "$PYTHON_BIN" "$pkg"; then
+      if ! pipx install --force --python "$PYTHON_BIN" "$pkg"; then
         warn "pipx reinstall $pkg failed"
         return 1
       fi
     fi
   else
-    printf '%s: pipx install with /usr/bin/python3.12\n' "$pkg"
-    if ! pipx install --python /usr/bin/python3.12 "$pkg"; then
-      if ! pipx reinstall --python /usr/bin/python3.12 "$pkg"; then
+    printf '%s: pipx install with %s\n' "$pkg" "$PYTHON_BIN"
+    if ! pipx install --python "$PYTHON_BIN" "$pkg"; then
+      if ! pipx reinstall --python "$PYTHON_BIN" "$pkg"; then
         warn "pipx install $pkg failed"
         return 1
       fi
@@ -600,8 +767,8 @@ install_enum4linux_ng() {
   if ! ensure_pipx; then
     return 1
   fi
-  if [ ! -x /usr/bin/python3.12 ]; then
-    warn "/usr/bin/python3.12 not found; cannot install enum4linux-ng"
+  if ! python_ok; then
+    warn "a Python 3.11+ interpreter is required; set MEDJED_PYTHON or install python3.12"
     return 1
   fi
   if ! have git; then
@@ -610,7 +777,7 @@ install_enum4linux_ng() {
   fi
   # enum4linux-ng is distributed from its Git repository, not from PyPI.
   printf 'enum4linux-ng: pipx install enum4linux-ng@%s\n' "$ENUM4LINUX_NG_COMMIT"
-  if ! pipx install --python /usr/bin/python3.12 "$ENUM4LINUX_NG_URL"; then
+  if ! pipx install --python "$PYTHON_BIN" "$ENUM4LINUX_NG_URL"; then
     warn "pipx install enum4linux-ng failed"
     return 1
   fi
@@ -637,8 +804,8 @@ install_h2csmuggler() {
     printf 'h2csmuggler: present (%s)\n' "$(command -v h2csmuggler)"
     return 0
   fi
-  if [ ! -x /usr/bin/python3.12 ]; then
-    warn "/usr/bin/python3.12 not found; cannot install h2csmuggler"
+  if ! python_ok; then
+    warn "a Python 3.11+ interpreter is required; set MEDJED_PYTHON or install python3.12"
     return 1
   fi
   if ! have curl; then
@@ -651,7 +818,7 @@ install_h2csmuggler() {
   fi
   if [ ! -x "$H2CSMUGGLER_DIR/venv/bin/python" ]; then
     printf 'h2csmuggler: creating %s/venv\n' "$H2CSMUGGLER_DIR"
-    if ! /usr/bin/python3.12 -m venv "$H2CSMUGGLER_DIR/venv"; then
+    if ! "$PYTHON_BIN" -m venv "$H2CSMUGGLER_DIR/venv"; then
       warn "h2csmuggler: venv creation failed"
       return 1
     fi
@@ -743,6 +910,15 @@ install_rustscan() {
     printf 'rustscan: present (%s)\n' "$(command -v rustscan)"
     return 0
   fi
+  if [ "$PKG_MGR" = "brew" ] && have brew; then
+    if brew install rustscan; then
+      if have rustscan; then
+        printf 'rustscan: installed (%s)\n' "$(command -v rustscan)"
+        return 0
+      fi
+    fi
+    warn "rustscan: brew install failed; trying cargo"
+  fi
   if dnf_has_pkg rustscan; then
     if dnf_install rustscan; then
       if have rustscan; then
@@ -753,7 +929,7 @@ install_rustscan() {
       warn "rustscan: dnf install failed; trying the pinned release"
     fi
   fi
-  if [ "$(uname -m)" = "x86_64" ] && have curl && have unzip && have tar; then
+  if [ "$(uname -s)" = "Linux" ] && [ "$(uname -m)" = "x86_64" ] && have curl && have unzip && have tar; then
     if make_stage; then
       local dir="$STAGE_DIR/rustscan"
       local zip="$STAGE_DIR/rustscan.zip"
@@ -768,6 +944,33 @@ install_rustscan() {
             && tar -xzf "$dir/x86_64-linux-rustscan.tar.gz" -C "$dir" \
             && verify_sha256 "$dir/rustscan" "$RUSTSCAN_BIN_SHA256" "rustscan binary"; then
           if install -m 0755 "$dir/rustscan" "$LOCAL_BIN/rustscan" && have rustscan; then
+            printf 'rustscan: installed (%s)\n' "$(command -v rustscan)"
+            return 0
+          fi
+          warn "rustscan: install failed"
+        else
+          warn "rustscan: release download or verification failed"
+        fi
+      fi
+    else
+      warn "rustscan: cannot create staging directory; trying cargo"
+    fi
+  fi
+  if [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "x86_64" ] && have curl && have unzip && have tar; then
+    if make_stage; then
+      local mdir="$STAGE_DIR/rustscan-macos"
+      local mzip="$STAGE_DIR/rustscan-macos.zip"
+      if ! mkdir -p "$mdir"; then
+        warn "rustscan: cannot create staging directory; trying cargo"
+      else
+        printf 'rustscan: downloading %s (macOS)\n' "$RUSTSCAN_VERSION"
+        if curl -fsSL --proto '=https' --retry 3 --connect-timeout 15 --max-time 300 \
+            -o "$mzip" "$RUSTSCAN_MACOS_URL" \
+            && verify_sha256 "$mzip" "$RUSTSCAN_MACOS_ZIP_SHA256" "rustscan release" \
+            && unzip -q -o "$mzip" -d "$mdir" \
+            && tar -xzf "$mdir/x86_64-macos-rustscan.tar.gz" -C "$mdir" \
+            && verify_sha256 "$mdir/rustscan" "$RUSTSCAN_MACOS_BIN_SHA256" "rustscan binary"; then
+          if install -m 0755 "$mdir/rustscan" "$LOCAL_BIN/rustscan" && have rustscan; then
             printf 'rustscan: installed (%s)\n' "$(command -v rustscan)"
             return 0
           fi
@@ -818,7 +1021,7 @@ main() {
   done
 
   if [ "$(id -u)" -eq 0 ]; then
-    die "run as your normal user, not root; the script uses sudo for dnf"
+    die "run as your normal user, not root; the script uses sudo for system packages"
   fi
 
   if [ "$check" -eq 1 ]; then

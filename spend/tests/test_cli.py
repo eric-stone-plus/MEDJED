@@ -597,7 +597,7 @@ class CliTests(unittest.TestCase):
         code, out, err = self.run_main([
             "doctor",
             "--home", str(self.home),
-            "--medjed", "/bin/true",
+            "--medjed", shutil.which("true") or "/usr/bin/true",
             "--rules", str(RULES),
             "--json",
         ])

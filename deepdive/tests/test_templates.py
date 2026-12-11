@@ -56,14 +56,38 @@ class CorpusTest(unittest.TestCase):
         self.assertGreaterEqual(counts["lateral"], 5)
 
     def test_required_lab_payloads_are_exact(self) -> None:
+        # Each value is the whole ?cmd= query string for dd-http-privesc,
+        # which renders it through `curl --get --data-urlencode`; it is not a
+        # shell command line executed by the engine.
         by_id = {template.id: template for template in self.templates}
         expected = {
-            "DD-ESC-SUID-FIND-001": "find /tmp -maxdepth 0 -exec id \\;",
-            "DD-ESC-SUID-BASH-001": "/usr/local/bin/bash -p -c id",
-            "DD-ESC-SUDO-FIND-001": "sudo -n /usr/bin/find /tmp -maxdepth 0 -exec id \\;",
+            "DD-ESC-SUID-FIND-001": "cmd=/usr/local/bin/find /tmp -maxdepth 0 -exec id \\;",
+            "DD-ESC-SUID-BASH-001": "cmd=/usr/local/bin/bash -p -c id",
+            "DD-ESC-SUDO-FIND-001": "cmd=sudo -n /usr/bin/find /tmp -maxdepth 0 -exec id \\;",
         }
         for template_id, command in expected.items():
-            self.assertEqual(by_id[template_id].actions[0].params["command"], command)
+            action = by_id[template_id].actions[0]
+            self.assertEqual(action.instrument, "dd-http-privesc", template_id)
+            self.assertEqual(action.params["command"], command, template_id)
+
+    def test_http_privesc_templates_send_the_lab_query_parameter(self) -> None:
+        # The lab's /exec endpoint reads ?cmd=<shell>; dd-http-privesc renders
+        # the value through `curl --get --data-urlencode`, so the template must
+        # supply the whole query value, exactly as dd-http-flag does.
+        manifest = json.loads((INSTRUMENTS / "dd-http-privesc.json").read_text())
+        self.assertIn("--data-urlencode", manifest["argv"])
+        self.assertIn("{command}", manifest["argv"])
+        privesc = [
+            (template, action)
+            for template in self.templates
+            for action in template.actions
+            if action.instrument == "dd-http-privesc"
+        ]
+        self.assertGreaterEqual(len(privesc), 12)
+        for template, action in privesc:
+            command = action.params.get("command", "")
+            self.assertIsInstance(command, str, template.id)
+            self.assertRegex(command, r"^cmd=\S", template.id)
 
     def test_gtfobins_templates_carry_tags_and_references(self) -> None:
         gtfobins = [t for t in self.templates if "gtfobins" in t.tags]

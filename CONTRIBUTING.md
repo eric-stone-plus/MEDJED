@@ -19,7 +19,7 @@ make check       # Go tests, vet, gofmt, and every Python test suite
 make landing     # end-to-end CLI check through the kernel
 ```
 
-`make benchmark` is a development harness: it needs rootful Podman, the local lab image, and an isolated host. Do not run it on a network you do not own.
+`make benchmark` is a development harness: it needs a Linux host with rootful Podman, the local lab image, and an isolated host. Do not run it on a network you do not own.
 
 The Python engines are stdlib-only and the kernel has no third-party module requirements. Keep new dependencies out unless the change justifies one and the license is compatible with AGPL-3.0-or-later.
 

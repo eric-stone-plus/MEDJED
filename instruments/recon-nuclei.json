@@ -59,7 +59,7 @@
     "-jsonl",
     "-duc",
     "-t",
-    "/usr/share/nuclei-templates",
+    "/usr/local/share/nuclei-templates",
     "{ids}",
     "{tags}",
     "{severity}",

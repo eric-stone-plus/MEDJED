@@ -8,6 +8,10 @@ on a network you do not own. The lab is a fixture: the vulnerabilities, tokens
 and flag are fixed strings. The engine, the kernel gate, the ledger and the seal
 are the real components under test.
 
+The harness requires a Linux host: it drives rootful Podman, nftables and
+systemd. `benchmark/run.py` refuses to start on macOS with an explicit error
+rather than failing later.
+
 ## Topology
 
 ```
@@ -88,8 +92,8 @@ benchmark/cases/<id>/compose.yaml
 benchmark/roe.lab.json          the lab RoE (schema 1)
 benchmark/run.py                list | up | down | run
 benchmark/coverage.py           declared vs validated templates
-benchmark/results/              episodes + coverage.json
-benchmark/run/<case>/           engine state, report, seal
+benchmark/results/              generated: episodes + coverage.json (not committed)
+benchmark/run/<case>/           generated: engine state, report, seal
 ```
 
 ## Quick start
@@ -306,12 +310,14 @@ Measured on 2026-12-08 against the local `localhost/kali-recon:latest` image:
   precedence over node inference.
 
 The first real engine build reached `map`, `foothold` and `report` but not
-`privesc`: its `dd-http-privesc` instrument sends the payload as
+`privesc`: its `dd-http-privesc` instrument sent the payload as
 `--data-urlencode "<payload>"`, while the lab expects `cmd=<payload>`, so
-`/exec` answers HTTP 400. The runner prints the failed engine steps and writes
+`/exec` answered HTTP 400. The runner prints the failed engine steps and writes
 the episode with exit 1. That transport is corpus code under `instruments/` and
-`rules/deepdive/`, not part of this directory; the lab-side self-check uses the
-correct query.
+`rules/deepdive/`, not part of this directory. All 14 `dd-http-privesc`
+templates now supply the full `cmd=<shell>` value (matching `dd-http-flag`), and
+`deepdive/tests/test_templates.py` enforces the convention; the three cases have
+not been re-run against the lab since that fix.
 
 The 2026-12-09 hardening pass changed the node/ledger/evidence cross-check, the
 reward formula, the oracle templates, and the root-only token. It is covered by

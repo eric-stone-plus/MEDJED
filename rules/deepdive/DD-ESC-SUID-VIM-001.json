@@ -34,7 +34,7 @@
       "target": "{session.host}",
       "params": {
         "path": "{session.path}",
-        "command": "vim -c ':!id' -c ':q!'",
+        "command": "cmd=vim -c ':!id' -c ':q!'",
         "timeout": 10
       }
     }

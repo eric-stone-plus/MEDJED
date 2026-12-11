@@ -1,3 +1,5 @@
+//go:build unix
+
 package proxy_test
 
 import (
@@ -7,13 +9,34 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 
 	"medjed.dev/kernel/internal/proxy"
 	"medjed.dev/kernel/internal/testutil"
 )
+
+// failingSink returns a path that opens for writing but rejects the next
+// write. Linux's /dev/full is not portable; a FIFO with a reader that closes
+// after proxy.New gives the same runtime failure on every unix host.
+func failingSink(t *testing.T) (string, func()) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "sink")
+	if err := syscall.Mkfifo(path, 0o600); err != nil {
+		t.Fatalf("mkfifo: %v", err)
+	}
+	reader, err := os.OpenFile(path, os.O_RDONLY|syscall.O_NONBLOCK, 0)
+	if err != nil {
+		t.Fatalf("open fifo reader: %v", err)
+	}
+	var once sync.Once
+	release := func() { once.Do(func() { _ = reader.Close() }) }
+	t.Cleanup(release)
+	return path, release
+}
 
 // A forwarding intent must be durable before the target sees the request, so a
 // crash or a full index cannot leave traffic the record does not name.
@@ -75,11 +98,12 @@ func TestUnwritableIntentRefusesForwarding(t *testing.T) {
 	defer target.Close()
 
 	dir := t.TempDir()
+	walPath, release := failingSink(t)
 	srv, err := proxy.New(proxy.Config{
 		Policy:      testPolicy(t, mustPort(t, target.URL)),
 		EvidenceDir: filepath.Join(dir, "evidence"),
 		IndexPath:   filepath.Join(dir, "index.jsonl"),
-		WALPath:     "/dev/full",
+		WALPath:     walPath,
 		MaxBody:     1 << 20,
 		Now:         func() time.Time { return testutil.Now },
 	})
@@ -87,6 +111,7 @@ func TestUnwritableIntentRefusesForwarding(t *testing.T) {
 		t.Fatalf("proxy.New: %v", err)
 	}
 	defer srv.Close()
+	release()
 	front := startFront(t, srv)
 	client := proxyClient(t, front.URL)
 
@@ -119,10 +144,11 @@ func TestIndexFailureLeavesTheIntent(t *testing.T) {
 
 	dir := t.TempDir()
 	walPath := filepath.Join(dir, "index.jsonl.wal")
+	indexPath, release := failingSink(t)
 	srv, err := proxy.New(proxy.Config{
 		Policy:      testPolicy(t, mustPort(t, target.URL)),
 		EvidenceDir: filepath.Join(dir, "evidence"),
-		IndexPath:   "/dev/full",
+		IndexPath:   indexPath,
 		WALPath:     walPath,
 		MaxBody:     1 << 20,
 		Now:         func() time.Time { return testutil.Now },
@@ -131,6 +157,7 @@ func TestIndexFailureLeavesTheIntent(t *testing.T) {
 		t.Fatalf("proxy.New: %v", err)
 	}
 	defer srv.Close()
+	release()
 	front := startFront(t, srv)
 	client := proxyClient(t, front.URL)
 

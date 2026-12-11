@@ -10,7 +10,16 @@
   </head>
   <body>
     <main>
-      <img class="wordmark" src="medjed-wordmark.svg" alt="MEDJED">
+      <header class="brand">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="medjed-mark-white.svg">
+          <img class="mark" src="medjed-mark.svg" alt="">
+        </picture>
+        <div class="brand-copy">
+          <span class="brand-name">MEDJED</span>
+          <span class="brand-rule" aria-hidden="true"></span>
+        </div>
+      </header>
       <p class="tagline">Governed action, on the record.</p>
       <p class="lede">
         A Go kernel for authorized security testing — fail-closed scope,

@@ -34,7 +34,7 @@
       "target": "{session.host}",
       "params": {
         "path": "{session.path}",
-        "command": "python3 -c 'import os; os.setuid(0); os.system(\"id\")'",
+        "command": "cmd=python3 -c 'import os; os.setuid(0); os.system(\"id\")'",
         "timeout": 10
       }
     }

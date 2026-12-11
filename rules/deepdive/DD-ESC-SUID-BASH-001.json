@@ -34,7 +34,7 @@
       "target": "{session.host}",
       "params": {
         "path": "{session.path}",
-        "command": "/usr/local/bin/bash -p -c id",
+        "command": "cmd=/usr/local/bin/bash -p -c id",
         "timeout": 10
       }
     }
