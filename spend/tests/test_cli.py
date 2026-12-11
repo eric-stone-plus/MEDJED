@@ -120,6 +120,12 @@ class SpendRunTests(unittest.TestCase):
             sleep=sleep or (lambda seconds: None),
         )
 
+    def without_tmp_paths(self, text):
+        # The report and persisted state embed absolute temp paths. A random
+        # mkdtemp suffix can contain a short password such as "p1", so remove
+        # the temp root before asserting that a password is absent.
+        return text.replace(str(self.tmp), "")
+
     def test_hit_records_attempts_and_a_confirmed_claim(self):
         kernel = FakeKernel([allow_result(HIT_STDOUT)])
         report = self.run_spend(kernel, ["alice"], ["p1", "p2", "p3"])
@@ -140,7 +146,7 @@ class SpendRunTests(unittest.TestCase):
         self.assertEqual(kernel.claims[0]["evidence"], ["c" * 64])
         self.assertFalse(Path(kernel.calls[0]["params"]["passlist"]).exists())
         self.assertTrue(self.state.path.exists())
-        raw = self.state.path.read_text(encoding="utf-8")
+        raw = self.without_tmp_paths(self.state.path.read_text(encoding="utf-8"))
         self.assertNotIn("p1", raw)
         self.assertNotIn("p2", raw)
         self.assertEqual(len(self.state.attempts), 2)
@@ -327,8 +333,10 @@ class SpendRunTests(unittest.TestCase):
         kernel = FakeKernel([leaked])
         report = self.run_spend(kernel, ["alice"], ["p1"])
         self.assertTrue(report["errors"])
-        self.assertNotIn("p1", json.dumps(report))
-        persisted = self.state.path.read_text(encoding="utf-8")
+        self.assertNotIn("p1", self.without_tmp_paths(json.dumps(report)))
+        persisted = self.without_tmp_paths(
+            self.state.path.read_text(encoding="utf-8")
+        )
         self.assertNotIn("p1", persisted)
         self.assertNotIn("ATTEMPT", persisted)
 
@@ -416,10 +424,13 @@ class SpendRunTests(unittest.TestCase):
         report = self.run_spend(kernel, ["alice"], ["p1"])
         self.assertEqual(len(report["denials"]), 1)
         self.assertNotIn("p1", report["denials"][0]["reason"])
-        self.assertNotIn("p1", json.dumps(report))
+        self.assertNotIn("p1", self.without_tmp_paths(json.dumps(report)))
         self.assertEqual(len(self.state.denials), 1)
         self.assertNotIn("p1", self.state.denials[0]["reason"])
-        self.assertNotIn("p1", self.state.path.read_text(encoding="utf-8"))
+        self.assertNotIn(
+            "p1",
+            self.without_tmp_paths(self.state.path.read_text(encoding="utf-8")),
+        )
 
     def test_a_missing_exit_code_is_not_success(self):
         result = allow_result(MISS_STDOUT)
@@ -534,6 +545,12 @@ class CliTests(unittest.TestCase):
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = main(argv)
         return code, out.getvalue(), err.getvalue()
+
+    def without_tmp_paths(self, text):
+        # The report and persisted state embed absolute temp paths. A random
+        # mkdtemp suffix can contain a short password such as "p1", so remove
+        # the temp root before asserting that a password is absent.
+        return text.replace(str(self.tmp), "")
 
     def test_dry_run_cli_never_needs_a_kernel(self):
         code, out, err = self.run_main([
@@ -661,7 +678,9 @@ class CliTests(unittest.TestCase):
         # pop3's rule budget is 6, and the fixture supplies 3 passwords per
         # principal, so both actions spend all three pairs.
         self.assertEqual(len(state.attempts), 6)
-        raw = (state_dir / "state.json").read_text(encoding="utf-8")
+        raw = self.without_tmp_paths(
+            (state_dir / "state.json").read_text(encoding="utf-8")
+        )
         self.assertNotIn("p1", raw)
         self.assertNotIn("p2", raw)
 
