@@ -12,7 +12,7 @@
   <a href="https://www.python.org/"><img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="python: 3.11+"></a>
 </p>
 
-# medjed
+<h1 align="center">MEDJED</h1>
 
 **One governed action surface for authorized security testing.**
 
