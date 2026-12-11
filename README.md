@@ -14,7 +14,7 @@
 
 <h1 align="center">MEDJED</h1>
 
-**One governed action surface for authorized security testing.**
+<p align="center"><strong>One governed action surface for authorized security testing.</strong></p>
 
 medjed is a governed action toolkit for authorized security testing. It puts one Go kernel between the caller's intent and every tool process: the kernel checks the rules of engagement, renders argv from typed instrument manifests, runs the action under bubblewrap on Linux or `sandbox-exec` on macOS (or records an explicit unsandboxed run), and appends the decision and result to a hash-chained ledger. Four stdlib-only Python engines cover breadth recon, credential planning, local intel, and a deterministic deep-dive; a recording proxy and a vendored egress data plane carry and witness network traffic. The host session owns the loop; medjed supplies governed actions, not an agent runtime.
 
