@@ -22,9 +22,9 @@ transparent 682x1024 render of the white SVG.
 The README and the project page select the dark figure on light backgrounds
 and the white figure on dark backgrounds with `<picture>` and
 `prefers-color-scheme`. `web/medjed-mark.svg` and `web/medjed-mark-white.svg`
-are the page copies; `web/favicon.svg` is the square theme-aware site icon
-built from the same paths: a dark tile with the white figure by default, and a
-light tile with the dark figure under `prefers-color-scheme: light`.
+are the page copies; `web/favicon.svg` is the square site icon built from the
+same paths: a light rounded tile with the dark figure, matching the light
+rounded tab icons of other sites in every colour scheme.
 
 The earlier vector glyph (`medjed-icon.svg`) and the glyph-and-text lockup
 (`medjed-wordmark.svg`) were removed on 2026-12-11; the Medjed mark is the only
