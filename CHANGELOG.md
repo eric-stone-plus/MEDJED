@@ -18,7 +18,7 @@ Notable changes to this public repository. The format follows [Keep a Changelog]
 
 ### Changed
 
-- **README.** The README opens with a short statement of what MEDJED is, states
+- **README.** The README opens with a paragraph on what MEDJED is, states
   what the kernel enforces and what it only records, documents the environment
   variables that supply flag defaults, and carries a plain-language license
   summary and an FAQ. The platform notes in `AGENTS.md`, `SECURITY.md`, and
