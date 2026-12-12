@@ -9,8 +9,8 @@ and flag are fixed strings. The engine, the kernel gate, the ledger and the seal
 are the real components under test.
 
 The harness requires a Linux host: it drives rootful Podman, nftables and
-systemd. `benchmark/run.py` refuses to start on macOS with an explicit error
-rather than failing later.
+systemd. `benchmark/run.py` refuses to start without them, with an explicit
+error rather than failing later.
 
 ## Topology
 

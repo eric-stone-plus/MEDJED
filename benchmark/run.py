@@ -163,7 +163,7 @@ def ensure_backend():
     if sys.platform == "darwin":
         raise LabError(
             "the benchmark lab requires a Linux host: it uses rootful Podman, "
-            "nftables and systemd, none of which macOS provides. Run it on a "
+            "nftables and systemd, none of which this host provides. Run it on a "
             "Linux host or in a Linux VM."
         )
     if shutil.which("sudo") is None:

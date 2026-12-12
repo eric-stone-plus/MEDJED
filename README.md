@@ -16,13 +16,13 @@
 
 <p align="center"><strong>One governed action surface for authorized security testing.</strong></p>
 
-medjed is a governed action toolkit for authorized security testing. Its one engineering claim is a **kernel-owned action boundary**: one Go kernel sits between the caller's intent and every tool process. The kernel checks the rules of engagement, renders argv from typed instrument manifests, runs the action under bubblewrap (or records an explicit unsandboxed run), and appends the decision and result to a hash-chained ledger. Four stdlib-only Python engines cover breadth recon, credential planning, local intel, and a deterministic deep-dive; a recording proxy and a vendored egress data plane carry and witness network traffic. The host session owns the loop; medjed supplies governed actions, not an agent runtime.
+MEDJED is a governed action toolkit for authorized security testing. One Go kernel checks the rules of engagement, renders argv from typed instrument manifests, runs each action under bubblewrap, and appends every decision and result to a hash-chained ledger. The host session owns the loop: MEDJED supplies governed actions, not an agent runtime.
 
-**Platform policy.** medjed is built for Linux. The sandboxed runner uses bubblewrap, the egress data plane is built there, and the lab needs rootful Podman, nftables, and systemd. Other platforms are not supported and are not a release requirement.
+**Platform.** MEDJED runs on Linux. The sandboxed runner uses bubblewrap, the egress data plane is built there, and the lab needs rootful Podman, nftables, and systemd.
 
-> **Authorized use only.** medjed is an offensive-security toolkit. Use it only against systems you own or have explicit written authorization to test. Unauthorized scanning, exploitation, or access is illegal in most jurisdictions and can carry criminal liability. The scope gate is a safety mechanism, not a license: an in-scope target, a green `medjed doctor` report, and an enabled RoE class are not authorization. The shipped `roe/range.json` is deliberately wide for the disposable lab and an authorized range; review it before use.
+> **Authorized use only.** MEDJED is an offensive-security toolkit. Use it only against systems you own or have explicit written authorization to test. Unauthorized scanning, exploitation, or access is illegal in most jurisdictions and can carry criminal liability. The scope gate is a safety mechanism, not a license: an in-scope target, a green `medjed doctor` report, and an enabled RoE class are not authorization. The shipped `roe/range.json` is deliberately wide for the disposable lab and an authorized range; review it before use.
 >
-> **Before an engagement.** medjed drives third-party tools that keep their own licenses and terms; a deployment that installs them is responsible for each upstream license ([INSTRUMENTS.md](INSTRUMENTS.md)). Raw evidence can contain discovered secrets: the proxy index and the evidence store are sensitive artifacts, and the evidence store is not encrypted ([IMPLEMENTATION.md](IMPLEMENTATION.md)).
+> **Before an engagement.** MEDJED drives third-party tools that keep their own licenses and terms; a deployment that installs them is responsible for each upstream license ([INSTRUMENTS.md](INSTRUMENTS.md)). Raw evidence can contain discovered secrets: the proxy index and the evidence store are sensitive artifacts, and the evidence store is not encrypted ([IMPLEMENTATION.md](IMPLEMENTATION.md)).
 
 ## What this is
 
@@ -30,7 +30,7 @@ medjed is a governed action toolkit for authorized security testing. Its one eng
 - **A kernel that owns the boundary.** The gate evaluates the RoE before an action runs; the runner renders argv from typed manifests and executes under `bwrap`; the ledger records the decision and result; `seal` binds the ledger to the RoE digest.
 - **A proxy and an egress plane.** `medjed proxy` is an in-scope HTTP/CONNECT recording proxy. `egress/` is the vendored CAUSEWAY data plane behind `medjed egress`.
 - **Templates, not a model loop.** The deep-dive engine matches reviewed templates against the topology, executes through `medjed exec`, extracts the oracle, and updates the graph. It never calls an LLM.
-- **A host-owned loop.** Your session or orchestration layer decides what to do next. medjed has no built-in agent loop, planner, or model client.
+- **A host-owned loop.** Your session or orchestration layer decides what to do next. MEDJED has no built-in agent loop, planner, or model client.
 
 Be precise about which half ships here. **The gate is kernel-side and fail-closed:** scope, the authorization window, technique class, provenance, ports, budgets, and the typed argv are checked before any process starts, and the decision is appended to the ledger whether it allows, refuses, or asks for approval. **The record is tamper-evident, not signed**, and **the kernel cannot verify the human behind an approval:** a grant names its approver, and the kernel records that name rather than confirming it. [IMPLEMENTATION.md](IMPLEMENTATION.md) lists every known limit; read it before assuming the kernel refuses something on its own.
 
@@ -146,7 +146,7 @@ Contributor rules are in [AGENTS.md](AGENTS.md).
 
 ## CI
 
-The `smoke` workflow ([.github/workflows/smoke.yml](.github/workflows/smoke.yml)) runs on every pull request and every push to `main`. On Linux (`ubuntu-latest` with bubblewrap installed) it builds the Go kernel, runs the Go and Python test suites, and smoke-checks the CLI surface (`medjed --help`, `medjed deepdive templates`, `medjed proxy --help`). A hygiene job greps for private paths and secret-shaped strings. The lab benchmark is not part of CI: it needs rootful Podman, fixed subnets, and a disposable host.
+The `smoke` workflow ([.github/workflows/smoke.yml](.github/workflows/smoke.yml)) runs on every pull request and every push to `main`. It builds the Go kernel on `ubuntu-latest` with bubblewrap installed, runs the Go and Python test suites, and smoke-checks the CLI surface (`medjed --help`, `medjed deepdive templates`, `medjed proxy --help`). A hygiene job greps for private paths and secret-shaped strings. The lab benchmark is not part of CI: it needs rootful Podman, fixed subnets, and a disposable host.
 
 ## Security
 
@@ -158,14 +158,14 @@ The repository as a whole is distributed under the [GNU Affero General Public Li
 
 The vendored CAUSEWAY source under `egress/` retains its upstream `LICENSE` and `NOTICE` there. The PayloadsAllTheThings pages under `corpus/payloads/` retain the upstream `LICENSE`; the other corpus indexes are derived facts and pointers. Instruments are typed manifests, not vendored source: each external tool keeps its own license and terms. The retained upstream notices apply to their respective vendored files; they do not change the repository's AGPL-3.0-or-later terms.
 
-**Cannot be done to instruments:** medjed cannot relicense the tools its manifests describe. Naming a tool is not combining with it; each instrument keeps its own terms, including commercial use.
+**Cannot be done to instruments:** MEDJED cannot relicense the tools its manifests describe. Naming a tool is not combining with it; each instrument keeps its own terms, including commercial use.
 
 What the license asks of a deployment — a summary, not legal advice:
 
-- **Internal use publishes nothing.** Running medjed inside one organization, unmodified, carries no source-offer duty. Engagements, ledgers, seals, and reports are your own work product.
+- **Internal use publishes nothing.** Running MEDJED inside one organization, unmodified, carries no source-offer duty. Engagements, ledgers, seals, and reports are your own work product.
 - **Conveying copies triggers the source-offer duty** — modified or not. Distributing the toolkit outside your organization comes with the AGPL/GPL obligation to offer its Corresponding Source.
 - **A modified network service triggers AGPL §13.** If users interact over a network with a version you modified, they must be offered the Corresponding Source of your modifications.
-- **Client deliverables are your work product.** Delivering reports produced with medjed is fine; the line is offering a modified toolkit to clients as a network service.
+- **Client deliverables are your work product.** Delivering reports produced with MEDJED is fine; the line is offering a modified toolkit to clients as a network service.
 - **Instruments keep their own terms.** A deployment that installs them is responsible for each upstream license, including any copyleft or source-offer obligation.
 
 No separate commercial license is published today. If your organization's policy cannot accept AGPL-3.0-or-later, raise it with the maintainer ([github.com/eric-stone-plus/MEDJED](https://github.com/eric-stone-plus/MEDJED)).
@@ -174,9 +174,9 @@ No separate commercial license is published today. If your organization's policy
 
 **Does AGPL force us to publish an internal deployment?** No. Internal use of an unmodified copy publishes nothing; the source-offer duties attach when you convey copies, or when users interact with a modified version over a network (§13).
 
-**Can we run paid client engagements with medjed?** Yes. Ledgers, seals, and reports are your work product. If you modify the toolkit and let clients interact with it over a network, §13 applies to your modifications.
+**Can we run paid client engagements with MEDJED?** Yes. Ledgers, seals, and reports are your work product. If you modify the toolkit and let clients interact with it over a network, §13 applies to your modifications.
 
-**Does medjed bundle or download scanners?** No. Instrument binaries are deploy-host data; `medjed doctor` and `scripts/install-tools.sh --check` name what is missing, and each tool keeps its upstream license.
+**Does MEDJED bundle or download scanners?** No. Instrument binaries are deploy-host data; `medjed doctor` and `scripts/install-tools.sh --check` name what is missing, and each tool keeps its upstream license.
 
 **How do we verify an engagement?** `medjed ledger verify --ledger FILE` recomputes the chain and checks the head anchor. `medjed seal verify --seal FILE --ledger FILE` recomputes the file digest, record count, final chain hash, RoE digest, and the proxy-index digest when one is bound. Both are tamper-evident checks, not signatures.
 

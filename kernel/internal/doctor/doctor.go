@@ -236,7 +236,7 @@ func Run(opt Options) Report {
 	}
 	if causeway == "" {
 		if runtime.GOOS == "darwin" {
-			add("egress.binary", "warn", "causeway is Linux-only; egress is unavailable on macOS (the built-in proxy still works)")
+			add("egress.binary", "warn", "causeway is Linux-only; egress is unavailable on this host (the built-in proxy still works)")
 		} else {
 			add("egress.binary", "warn", "causeway not found (build egress/ or install causeway)")
 		}
@@ -319,8 +319,9 @@ func discoverEgressSocket(home string) string {
 }
 
 // sandboxCheck reports the isolation the runner will actually use. bwrap is
-// the full namespace sandbox; on macOS sandbox-exec is a write-containment
-// fallback without PID/IPC namespaces, and the detail says so.
+// the full namespace sandbox; where a host has no bwrap but has sandbox-exec,
+// that is a write-containment fallback without PID/IPC namespaces, and the
+// detail says so.
 func sandboxCheck() (string, string) {
 	if path, err := exec.LookPath("bwrap"); err == nil {
 		out, _ := exec.Command(path, "--version").CombinedOutput()

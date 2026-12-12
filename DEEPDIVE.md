@@ -192,7 +192,7 @@ limit, not hidden.
 The lab is disposable and deliberately vulnerable. It runs on the local Docker
 (Podman) daemon with two bridge networks. It requires a Linux host: the harness
 uses rootful Podman, nftables, and systemd, and `benchmark/run.py` refuses to
-start on macOS.
+start without them.
 
 ```
 edge   172.31.0.0/24   attacker host + foothold

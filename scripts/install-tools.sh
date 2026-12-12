@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # install-tools.sh — prepare the external toolchain medjed's deep-dive
-# instruments call. Fedora and macOS (Homebrew), idempotent.
+# instruments call. Fedora, idempotent.
 #
 # Usage:
 #   scripts/install-tools.sh --check   # report only; exit 1 if a tool is missing
 #   scripts/install-tools.sh           # install what is missing
 #
-# System packages go through `sudo dnf` on Fedora or `brew` on macOS. Every
+# System packages go through `sudo dnf` on Fedora. Every
 # other write stays under ~/.local or ~/.local/share. The script never starts
 # Causeway, scans a target, or reads credentials.
 #
@@ -14,11 +14,9 @@
 #   enum4linux master commit 0a5b7d48a97bbda648aaf7ace47a9e4f736ef8d7
 #     script sha256 afd9ed8ce5c4256fbb79f146a35ced1dfd08f5e98a68fd2030380cb8bfeb50ff
 #   NetExec commit 06039968952c08042a91c05194c5fe4864b2436a
-#   RustScan 2.4.1 x86_64 release zip (Linux and macOS assets)
+#   RustScan 2.4.1 x86_64 Linux release zip
 #     Linux zip sha256 f3a4365d939e3b81f25ba8c37852ce9ac9e938c3cc882c5b3e6fff6152c740be
 #     Linux binary sha256 8a507fbd1821746ce747dcce6c2c4cfa0c6aff9c4d1095967a4c2707db6d1b41
-#     macOS zip sha256 fe31399b51c052279ac30038fb825947ed43dd81960ea3c97d4f201129e8553a
-#     macOS binary sha256 43593af744081e164f4c6ef62bf0910306e1c23ef47833ee4f2fed13c6243b02
 #   h2cSmuggler master commit 7ea573a9b13bfce6d0f5d4a96a82e637a9dafe2e
 #     script sha256 9a9999fffd585878d9247817a2285cd7937d28b00458f4a7bd6bec2819ec7dee
 #   nuclei-templates v10.5.4 tag zip (codeload)
@@ -145,11 +143,11 @@ usage() {
   printf '%s\n' \
     'usage: scripts/install-tools.sh [--check] [--help]' \
     '' \
-    '  (no arguments)  install missing tools (Fedora dnf or macOS Homebrew)' \
+    '  (no arguments)  install missing tools (Fedora dnf)' \
     '  --check         report only; exit 1 if a tool or a prerequisite is missing' \
     '  --help          show this help' \
     '' \
-    'System packages use sudo dnf on Fedora or brew on macOS. User-space' \
+    'System packages use sudo dnf on Fedora. User-space' \
     'writes stay under ~/.local and ~/.local/share. The script never starts' \
     'Causeway, scans, or reads credentials.'
 }
@@ -243,15 +241,15 @@ report_prereqs() {
       perl|smbclient) detail="enum4linux runtime" ;;
       git) detail="NetExec source" ;;
       sudo|dnf) detail="distro packages" ;;
-      brew) detail="macOS packages" ;;
+      brew) detail="brew packages" ;;
       cargo) detail="rustscan fallback (optional)" ;;
       *) detail="" ;;
     esac
     status="missing"
     path=""
     if [ "$p" = "python3" ]; then
-      # `have python3` is true for the 3.9 that macOS ships; the pipx tools
-      # need 3.11+, so report the interpreter the script will actually use.
+      # `have python3` is true for an interpreter older than 3.11; the pipx
+      # tools need 3.11+, so report the interpreter the script will actually use.
       if python_ok; then
         status="present"
         path=$PYTHON_BIN
@@ -392,7 +390,7 @@ link_redis_cli() {
 install_base_packages() {
   if [ "$PKG_MGR" = "brew" ]; then
     if ! have brew; then
-      warn "brew not found; skipping Homebrew packages"
+      warn "brew not found; skipping brew packages"
       return 1
     fi
     # formula:command pairs. `john-jumbo` provides `john`; `samba` is keg-only,
@@ -419,7 +417,7 @@ install_base_packages() {
         fi
       elif [ "$formula" = "john-jumbo" ]; then
         # A plain `john` from another source lacks the jumbo formats the
-        # credential instrument expects, so require the Homebrew formula.
+        # credential instrument expects, so require the brew formula.
         if brew list --versions john-jumbo >/dev/null 2>&1; then
           continue
         fi
@@ -432,13 +430,13 @@ install_base_packages() {
       elif have "$cmd"; then
         continue
       fi
-      printf 'Homebrew: installing %s\n' "$formula"
+      printf 'brew: installing %s\n' "$formula"
       if ! brew install "$formula"; then
         warn "brew install $formula failed"
         failed+=("$formula")
       fi
     done
-    # openldap and samba are keg-only on Homebrew; expose the commands the
+    # openldap and samba are keg-only under brew; expose the commands the
     # installer and instruments expect without forcing a global link.
     if ! have ldapsearch && have brew; then
       local ldap_prefix
@@ -463,7 +461,7 @@ install_base_packages() {
       fi
     fi
     if [ "${#failed[@]}" -gt 0 ]; then
-      warn "Homebrew packages failed: ${failed[*]}"
+      warn "brew packages failed: ${failed[*]}"
       return 1
     fi
     return 0
@@ -601,9 +599,8 @@ ensure_pipx() {
       return 0
     fi
   fi
-  # Fedora mirrors occasionally publish a pipx build that 404s, and macOS has
-  # no Intel bottle for pipx. A private venv is a small, reliable fallback and
-  # keeps the same PIPX_* layout.
+  # Fedora mirrors occasionally publish a pipx build that 404s. A private venv
+  # is a small, reliable fallback and keeps the same PIPX_* layout.
   if python_ok; then
     local venv="$LOCAL_SHARE/pipx-venv"
     if [ ! -x "$venv/bin/pipx" ]; then
@@ -990,7 +987,7 @@ install_rustscan() {
       if ! mkdir -p "$mdir"; then
         warn "rustscan: cannot create staging directory; trying cargo"
       else
-        printf 'rustscan: downloading %s (macOS)\n' "$RUSTSCAN_VERSION"
+        printf 'rustscan: downloading %s (x86_64-macos release)\n' "$RUSTSCAN_VERSION"
         if curl -fsSL --proto '=https' --retry 3 --connect-timeout 15 --max-time 300 \
             -o "$mzip" "$RUSTSCAN_MACOS_URL" \
             && verify_sha256 "$mzip" "$RUSTSCAN_MACOS_ZIP_SHA256" "rustscan release" \

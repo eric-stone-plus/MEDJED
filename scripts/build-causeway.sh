@@ -14,7 +14,7 @@ root=$(realpath "$script_dir/..")
 out="${1:-$root/bin/causeway}"
 
 if [ "$(uname -s)" = "Darwin" ]; then
-  echo "build-causeway: CAUSEWAY's dataplane is Linux-only (macOS link target unsupported)" >&2
+  echo "build-causeway: CAUSEWAY's dataplane is Linux-only (unsupported on this host)" >&2
   exit 2
 fi
 

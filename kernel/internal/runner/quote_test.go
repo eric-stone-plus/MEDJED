@@ -2,7 +2,7 @@ package runner
 
 import "testing"
 
-// TestQuoteSBPL covers the paths the Darwin backend accepts: spaces, plus,
+// TestQuoteSBPL covers the paths the sandbox-exec backend accepts: spaces, plus,
 // at-signs, and non-ASCII components are legitimate scratch paths and must not
 // be rejected. The quote and backslash are escaped; a control character or a
 // relative path is refused.

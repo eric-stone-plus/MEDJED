@@ -40,7 +40,7 @@ func serve(t *testing.T, socket string, reply string) <-chan string {
 	return seen
 }
 
-// shortDir keeps a unix socket path under Darwin's 104-byte sun_path limit.
+// shortDir keeps a unix socket path under the 104-byte sun_path limit.
 // t.TempDir() embeds the test name under /var/folders and can exceed it.
 func shortDir(t *testing.T) string {
 	t.Helper()

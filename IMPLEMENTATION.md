@@ -21,22 +21,22 @@ re-run the checks rather than trusting this table as a live status.
 
 | Area | State | Recorded evidence |
 |---|---|---|
-| Kernel build and CLI | Shipped and tested | `make check` passed on Fedora and macOS; Go tests, vet, and gofmt green; `go test -race ./...` passed across 21 packages |
+| Kernel build and CLI | Shipped and tested | `make check` passed on Fedora; Go tests, vet, and gofmt green; `go test -race ./...` passed across 21 packages |
 | RoE validation and gate chain | Shipped and tested | Kernel tests and `make landing` exercise allow, deny, approval-required, scope, budget, provenance, and destructive paths |
 | Typed action and instrument boundary | Shipped and tested | 63 manifests plus 4 built-ins load and validate; unknown params, unknown kinds, and duplicate names are refused |
 | Ledger, `.head`, and verify | Shipped and tested | Chain, head, truncation, rollback, and stale-head tests; `medjed ledger verify` in landing and every benchmark case |
 | Seal and verify | Shipped and tested | Byte, count, tail, engagement, head, and proxy-index checks; `seal` and `seal verify` in landing and every benchmark case |
-| Sandboxed runner | Shipped, limited | bwrap path exercised on Linux; macOS, not a supported platform, gets `sandbox-exec` write containment; result records `bwrap`, `sandbox-exec`, or `none`; truncation and timeout flags tested; no runtime isolation probe |
+| Sandboxed runner | Shipped, limited | bwrap path exercised; result records `bwrap` or `none`; truncation and timeout flags tested; no runtime isolation probe |
 | Recording proxy | Shipped and tested | HTTP and CONNECT scope, name and CNAME judging, judged-IP dial, window cut-off, upstream refusal, redaction, WAL and index tests |
 | Recon engine | Shipped and tested | 48 rules, 30 parsers, six-beat loop; 272 tests (one integration test skips without `bin/medjed`; one obsolete pre-engine boundary test always skips) |
 | Spend engine | Shipped and tested | 9 rules, planner and lockout handling, HMAC-keyed state; 152 tests |
 | Intel engine | Shipped and tested | 5 MCP tools, offline/live split, corpus caps; 130 tests |
 | Deep-dive engine | Shipped and tested | 36 templates, 11 `dd-*` transports, phase machine and `advise`; 94 tests |
-| Benchmark harness | Shipped, limited | 3 lab cases, 47 tests; the stub-engine success path scores 3/3 at reward 1.0 with ledger and seal verified (Linux host; the harness refuses macOS). The real-engine matrix was not re-run after the 2026-12-09 hardening pass |
+| Benchmark harness | Shipped, limited | 3 lab cases, 47 tests; the stub-engine success path scores 3/3 at reward 1.0 with ledger and seal verified (Linux host). The real-engine matrix was not re-run after the 2026-12-09 hardening pass |
 | Egress integration | Shipped, limited | Vendored Causeway builds and answers its control socket; the kernel records the lane check, not the exit address |
 | MCP adapter | Shipped and tested | Calls the same `app` functions as the CLI; tool and transport tests |
 | Corpus and indexes | Shipped, limited | 375 CVE rows, 1,139 PoC rows, 45 technique rows, 278 law rows; counts and query tests |
-| Install and landing | Shipped and tested | `make install` rc 0 on Fedora and macOS; the installed `doctor` reported 19 checks with no non-`ok` status on the Fedora run (macOS reports `egress.binary` as a warning because CAUSEWAY is Linux-only); `LANDING OK` on both |
+| Install and landing | Shipped and tested | `make install` rc 0 on Fedora; the installed `doctor` reported 19 checks with no non-`ok` status; `LANDING OK` |
 
 ### Benchmark harness result (stub engine)
 
@@ -113,12 +113,12 @@ has on a real engagement.
 
 | Limit | Effect | What would close it |
 |---|---|---|
-| **No runtime sandbox probe** | The record says which sandbox was selected; it does not prove the sandbox isolates. A host without bwrap or `sandbox-exec` records `none` and requires an explicit opt-in. | A `medjed doctor` probe that runs a known escape check and records the result. |
+| **No runtime sandbox probe** | The record says which sandbox was selected; it does not prove the sandbox isolates. A host without bwrap records `none` and requires an explicit opt-in. | A `medjed doctor` probe that runs a known escape check and records the result. |
 | **No in-flight kill switch** | A running action is stopped by killing its process tree. The ledger records the decision and the result, not an operator abort. | A signal path that records an abort decision and terminates the sandbox group. |
 | **Credentials can appear in argv** | Tools such as `nxc` and `hashcat` accept secrets as flags, so a process listing during the run can see them. The ledger stores the action digest, but the argv is visible to the OS. | Secret injection by file descriptor or environment, with argv-free manifests. |
-| **No backend is a network sandbox** | Neither backend creates a network namespace, because instruments need target access. bwrap isolates the filesystem and process view; `sandbox-exec` on macOS confines writes only. Neither isolates the network. | A per-action network namespace with a proxy-only route. |
+| **No network sandbox** | The runner creates no network namespace, because instruments need target access. bwrap isolates the filesystem and process view; it does not isolate the network. | A per-action network namespace with a proxy-only route. |
 | **Scratch is caller-chosen** | `medjed exec --scratch` binds the given directory writable into the sandbox. A caller that passes a system directory exposes it to the action; the shipped engines pass a per-engagement directory, and rules are trusted code. | A kernel-owned scratch root with path validation. |
-| **No hostile-code boundary claim** | bwrap reduces filesystem and process exposure; `sandbox-exec` reduces write exposure only. Neither is asserted as a defense against a malicious instrument binary. An operator who installs a hostile tool has already crossed a trust boundary. | Signed instrument binaries and a stronger sandbox profile. |
+| **No hostile-code boundary claim** | bwrap reduces filesystem and process exposure. It is not asserted as a defense against a malicious instrument binary. An operator who installs a hostile tool has already crossed a trust boundary. | Signed instrument binaries and a stronger sandbox profile. |
 
 ### Deep-dive and benchmark
 

@@ -95,5 +95,4 @@ not carry its own release rationale.
   `scripts/install-tools.sh` has not run reports the missing tools as warnings,
   not failures.
 
-The verification run was on Fedora Linux with bubblewrap. Linux is the only
-supported platform: a build on another host is not a release requirement.
+The verification run was on Fedora Linux with bubblewrap.

@@ -127,9 +127,10 @@ type ExecOptions struct {
 	// run; when it is set the kernel binds it into the sandbox and leaves the
 	// artifacts in place for a later action to read.
 	Scratch string
-	// Sandbox is "" (auto-detect bwrap, then sandbox-exec on macOS), "bwrap"
-	// (require bwrap), "sandbox-exec" (require the macOS sandbox), or "none"
-	// (direct run, still requires AllowUnsandboxed). The choice is recorded.
+	// Sandbox is "" (auto-detect bwrap, then sandbox-exec where the host
+	// provides it), "bwrap" (require bwrap), "sandbox-exec" (require that
+	// sandbox), or "none" (direct run, still requires AllowUnsandboxed). The
+	// choice is recorded.
 	Sandbox string
 }
 

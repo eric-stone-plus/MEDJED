@@ -12,8 +12,7 @@ SHARE := $(PREFIX)/share/medjed
 UNAME_S := $(shell uname -s)
 
 # CAUSEWAY's dataplane links Linux resolver symbols (__h_errno_location) and
-# supervises Linux adapter binaries, so the egress plane is not built on macOS.
-# The kernel, engines and built-in proxy work on both platforms.
+# supervises Linux adapter binaries, so the egress plane is built on Linux only.
 ifeq ($(UNAME_S),Darwin)
 CAUSEWAY :=
 else
@@ -50,7 +49,7 @@ py-test:
 # on the surrounding tree being a checkout.
 egress:
 ifeq ($(UNAME_S),Darwin)
-	@echo "CAUSEWAY's dataplane is Linux-only; egress is not built on macOS" >&2; exit 2
+	@echo "CAUSEWAY's dataplane is Linux-only; egress is not built on this host" >&2; exit 2
 else
 	bash scripts/build-causeway.sh
 endif
@@ -63,7 +62,7 @@ landing: build
 # is never rebuilt, so a seat install stays fast and uses the reviewed bytes.
 bin/causeway:
 ifeq ($(UNAME_S),Darwin)
-	@echo "CAUSEWAY's dataplane is Linux-only; egress is not built on macOS" >&2; exit 2
+	@echo "CAUSEWAY's dataplane is Linux-only; egress is not built on this host" >&2; exit 2
 else
 	bash scripts/build-causeway.sh
 endif
@@ -71,7 +70,7 @@ endif
 install: build $(CAUSEWAY)
 	install -d $(PREFIX)/bin
 	install -m 0755 bin/medjed $(PREFIX)/bin/medjed
-	@if [ -n "$(CAUSEWAY)" ]; then install -m 0755 bin/causeway $(PREFIX)/bin/causeway; else echo "causeway: Linux-only; skipped on macOS"; fi
+	@if [ -n "$(CAUSEWAY)" ]; then install -m 0755 bin/causeway $(PREFIX)/bin/causeway; else echo "causeway: Linux-only; not built on this host"; fi
 	install -d $(SHARE)
 	cp -R recon spend intel deepdive rules instruments corpus roe $(SHARE)/
 	find $(SHARE) -name __pycache__ -type d -prune -exec rm -rf {} +

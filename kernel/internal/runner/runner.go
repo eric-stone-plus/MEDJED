@@ -74,8 +74,8 @@ type Options struct {
 	Timeout          time.Duration
 	Scratch          string
 	// Sandbox selects the isolation: "" auto-detects bwrap, then sandbox-exec
-	// on macOS; "bwrap" requires bwrap; "sandbox-exec" requires the macOS
-	// sandbox; "none" forces a direct run (and still needs AllowUnsandboxed).
+	// where the host provides it; "bwrap" requires bwrap; "sandbox-exec" requires
+	// that sandbox; "none" forces a direct run (and still needs AllowUnsandboxed).
 	Sandbox string
 	// ExtraEnv is added to the minimal environment, never merged from os.Environ.
 	ExtraEnv []string
@@ -243,7 +243,7 @@ func build(argv []string, opt Options, scratch string) (*exec.Cmd, string, error
 			return exec.Command(path, args...), "bwrap", nil
 		case "sandbox-exec":
 			if runtime.GOOS != "darwin" {
-				return nil, "", errors.New("runner: sandbox-exec is only available on macOS")
+				return nil, "", errors.New("runner: sandbox-exec is not available on this host")
 			}
 			path, err := exec.LookPath("sandbox-exec")
 			if err != nil {

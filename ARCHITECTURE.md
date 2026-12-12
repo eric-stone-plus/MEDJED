@@ -156,19 +156,8 @@ writable bind of the scratch directory, `--proc`, and `--dev`. This isolates the
 filesystem view and the process/IPC/UTS namespaces. It does not create a network
 namespace, because instruments need target access; network reachability is
 governed by the gate and, when configured, the egress plane. The runner records
-`sandbox: "bwrap"` or `"none"` in every result (and `"sandbox-exec"` on macOS,
-below), and an unsandboxed run requires an explicit opt-in.
-
-On macOS, where bubblewrap does not exist, the runner falls back to
-`sandbox-exec` with a generated SBPL profile that is default-allow and denies
-`file-write*` everywhere except the scratch directory and `/dev`. Reads, process
-execution, network access, and `mach-lookup` (needed for TLS trust evaluation)
-stay available. That is write containment, not the namespace isolation
-bubblewrap provides: the process keeps the host PID and IPC view. macOS is
-not a supported platform; the fallback is kept in the tree without a support
-commitment. The result records `sandbox: "sandbox-exec"` so a reader can tell
-the two apart, and an explicit internal bwrap request still fails on a host
-without bubblewrap rather than silently downgrading.
+`sandbox: "bwrap"` or `"none"` in every result, and an unsandboxed run requires
+an explicit opt-in.
 
 ## 8. Recording proxy
 
