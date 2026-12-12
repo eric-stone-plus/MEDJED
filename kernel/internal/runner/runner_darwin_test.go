@@ -48,9 +48,10 @@ func TestSandboxExecContainsWrites(t *testing.T) {
 	}
 }
 
-// TestSandboxExecRejectsUnquotableScratch proves a scratch path that would
-// break out of the profile string is refused before sandbox-exec runs.
-func TestSandboxExecRejectsUnquotableScratch(t *testing.T) {
+// TestSandboxExecEscapesScratch proves a scratch path containing a quote is
+// escaped in the profile and the escaped profile still allows the scratch
+// write; a legitimate path must not fail closed.
+func TestSandboxExecEscapesScratch(t *testing.T) {
 	if _, err := exec.LookPath("sandbox-exec"); err != nil {
 		t.Skip("sandbox-exec is not installed")
 	}
@@ -63,8 +64,15 @@ func TestSandboxExecRejectsUnquotableScratch(t *testing.T) {
 		Timeout: 10 * time.Second,
 		Scratch: scratch,
 	}
-	if _, err := runner.Run([]string{"/bin/echo", "ok"}, o); err == nil {
-		t.Fatal("expected the unquotable scratch path to be rejected")
+	res, err := runner.Run([]string{"/bin/sh", "-c", `printf inside > inside.txt`}, o)
+	if err != nil {
+		t.Fatalf("run: %v", err)
+	}
+	if res.ExitCode != 0 {
+		t.Fatalf("exit = %d, stderr = %s", res.ExitCode, res.Stderr)
+	}
+	if _, err := os.Stat(filepath.Join(scratch, "inside.txt")); err != nil {
+		t.Fatalf("inside write: %v", err)
 	}
 }
 

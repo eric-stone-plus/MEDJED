@@ -16,7 +16,9 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"time"
+	"unicode"
 )
 
 // DefaultMaxOutput bounds each captured stream. A target that streams a huge
@@ -287,21 +289,29 @@ func darwinProfile(scratch string) (string, error) {
 }
 
 // quoteSBPL returns path as a quoted Sandbox profile string. The profile
-// language only recognizes \" and \\ inside a quoted string, and the scratch
-// path is interpolated into a security policy, so only an absolute path made
-// of the characters every temporary directory uses is accepted.
+// language recognizes \" and \\ inside a quoted string, so those bytes are
+// escaped; a control character is rejected because it would break the profile
+// line, and a relative path is rejected because the profile is a policy. Every
+// other byte is literal, including spaces and non-ASCII path components.
 func quoteSBPL(path string) (string, error) {
 	if !filepath.IsAbs(path) {
 		return "", errors.New("runner: scratch path is not absolute")
 	}
+	var quoted strings.Builder
+	quoted.WriteByte('"')
 	for _, r := range path {
-		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' ||
-			r == '/' || r == '.' || r == '_' || r == '-' {
-			continue
+		switch {
+		case r == '"' || r == '\\':
+			quoted.WriteByte('\\')
+			quoted.WriteRune(r)
+		case unicode.IsControl(r):
+			return "", errors.New("runner: scratch path contains a control character")
+		default:
+			quoted.WriteRune(r)
 		}
-		return "", errors.New("runner: scratch path contains a character that cannot be quoted in a sandbox profile")
 	}
-	return `"` + path + `"`, nil
+	quoted.WriteByte('"')
+	return quoted.String(), nil
 }
 
 // env is the whole environment a tool sees. Proxy variables are absent unless
