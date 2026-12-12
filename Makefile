@@ -9,15 +9,6 @@ LDFLAGS := -s -w \
 PYTHON ?= python3
 PREFIX ?= $(HOME)/.local
 SHARE := $(PREFIX)/share/medjed
-UNAME_S := $(shell uname -s)
-
-# CAUSEWAY's dataplane links Linux resolver symbols (__h_errno_location) and
-# supervises Linux adapter binaries, so the egress plane is built on Linux only.
-ifeq ($(UNAME_S),Darwin)
-CAUSEWAY :=
-else
-CAUSEWAY := bin/causeway
-endif
 
 .PHONY: build test vet race py-test egress landing install clean check benchmark
 
@@ -48,29 +39,23 @@ py-test:
 # build-causeway.sh supplies the vendored commit explicitly instead of relying
 # on the surrounding tree being a checkout.
 egress:
-ifeq ($(UNAME_S),Darwin)
-	@echo "CAUSEWAY's dataplane is Linux-only; egress is not built on this host" >&2; exit 2
-else
 	bash scripts/build-causeway.sh
-endif
 
 landing: build
 	bash scripts/landing.sh
 
-# install ships the reviewed causeway binary on Linux. The file target builds
-# it only when the tree does not have one (a clean checkout); a present binary
-# is never rebuilt, so a seat install stays fast and uses the reviewed bytes.
+# install ships the reviewed causeway binary. Its data plane links Linux
+# resolver symbols and supervises Linux adapter binaries, so it is built on
+# Linux only. The file target builds it only when the tree does not have one
+# (a clean checkout); a present binary is never rebuilt, so a seat install
+# stays fast and uses the reviewed bytes.
 bin/causeway:
-ifeq ($(UNAME_S),Darwin)
-	@echo "CAUSEWAY's dataplane is Linux-only; egress is not built on this host" >&2; exit 2
-else
 	bash scripts/build-causeway.sh
-endif
 
-install: build $(CAUSEWAY)
+install: build bin/causeway
 	install -d $(PREFIX)/bin
 	install -m 0755 bin/medjed $(PREFIX)/bin/medjed
-	@if [ -n "$(CAUSEWAY)" ]; then install -m 0755 bin/causeway $(PREFIX)/bin/causeway; else echo "causeway: Linux-only; not built on this host"; fi
+	install -m 0755 bin/causeway $(PREFIX)/bin/causeway
 	install -d $(SHARE)
 	cp -R recon spend intel deepdive rules instruments corpus roe $(SHARE)/
 	find $(SHARE) -name __pycache__ -type d -prune -exec rm -rf {} +

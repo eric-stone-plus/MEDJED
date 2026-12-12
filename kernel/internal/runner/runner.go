@@ -15,10 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
-	"strings"
 	"time"
-	"unicode"
 )
 
 // DefaultMaxOutput bounds each captured stream. A target that streams a huge
@@ -73,9 +70,8 @@ type Options struct {
 	AllowUnsandboxed bool
 	Timeout          time.Duration
 	Scratch          string
-	// Sandbox selects the isolation: "" auto-detects bwrap, then sandbox-exec
-	// where the host provides it; "bwrap" requires bwrap; "sandbox-exec" requires
-	// that sandbox; "none" forces a direct run (and still needs AllowUnsandboxed).
+	// Sandbox selects the isolation: "" auto-detects bwrap, "bwrap" requires
+	// it, "none" forces a direct run (and still needs AllowUnsandboxed).
 	Sandbox string
 	// ExtraEnv is added to the minimal environment, never merged from os.Environ.
 	ExtraEnv []string
@@ -199,32 +195,13 @@ func resolveArgv(argv []string) []string {
 // build chooses the sandbox and rewrites argv to enter it.
 func build(argv []string, opt Options, scratch string) (*exec.Cmd, string, error) {
 	switch opt.Sandbox {
-	case "", "none", "bwrap", "sandbox-exec":
+	case "", "none", "bwrap":
 	default:
 		return nil, "", fmt.Errorf("runner: unknown sandbox %q", opt.Sandbox)
 	}
 	if opt.Sandbox != "none" {
-		want := opt.Sandbox
-		if want == "" {
-			switch runtime.GOOS {
-			case "linux":
-				want = "bwrap"
-			case "darwin":
-				want = "sandbox-exec"
-			}
-		}
-		switch want {
-		case "bwrap":
-			if runtime.GOOS != "linux" {
-				return nil, "", errors.New("runner: bwrap is only available on Linux")
-			}
-			path, err := exec.LookPath("bwrap")
-			if err != nil {
-				if opt.Sandbox == "bwrap" {
-					return nil, "", errors.New("runner: bwrap was required but is not installed")
-				}
-				break
-			}
+		path, err := exec.LookPath("bwrap")
+		if err == nil {
 			args := []string{
 				"--die-with-parent",
 				"--new-session",
@@ -241,77 +218,15 @@ func build(argv []string, opt Options, scratch string) (*exec.Cmd, string, error
 			}
 			args = append(args, argv...)
 			return exec.Command(path, args...), "bwrap", nil
-		case "sandbox-exec":
-			if runtime.GOOS != "darwin" {
-				return nil, "", errors.New("runner: sandbox-exec is not available on this host")
-			}
-			path, err := exec.LookPath("sandbox-exec")
-			if err != nil {
-				if opt.Sandbox == "sandbox-exec" {
-					return nil, "", errors.New("runner: sandbox-exec was required but is not installed")
-				}
-				break
-			}
-			profile, err := darwinProfile(scratch)
-			if err != nil {
-				return nil, "", err
-			}
-			args := append([]string{"-p", profile, "--"}, argv...)
-			return exec.Command(path, args...), "sandbox-exec", nil
+		}
+		if opt.Sandbox == "bwrap" {
+			return nil, "", errors.New("runner: bwrap was required but is not installed")
 		}
 	}
 	if !opt.AllowUnsandboxed {
-		return nil, "", errors.New("runner: no sandbox available (bwrap or sandbox-exec not found); pass allow-unsandboxed to record an unsandboxed run")
+		return nil, "", errors.New("runner: no sandbox available (bwrap not found); pass allow-unsandboxed to record an unsandboxed run")
 	}
 	return exec.Command(argv[0], argv[1:]...), "none", nil
-}
-
-// darwinProfile is the write-containment sandbox used when bwrap is absent.
-// It keeps the bwrap contract that matters most for an approved action: the
-// host is readable, the network is reachable, and writes land only in the
-// scratch directory and the standard stream devices. Unlike bwrap it does not
-// create a PID or IPC namespace, so the ledger names it separately instead of
-// claiming bwrap's isolation.
-func darwinProfile(scratch string) (string, error) {
-	real, err := filepath.EvalSymlinks(scratch)
-	if err != nil {
-		return "", fmt.Errorf("runner: resolve scratch for sandbox-exec: %w", err)
-	}
-	quoted, err := quoteSBPL(real)
-	if err != nil {
-		return "", err
-	}
-	return "(version 1)\n" +
-		"(allow default)\n" +
-		"(deny file-write*)\n" +
-		"(allow file-write* (subpath " + quoted + ")" +
-		` (literal "/dev/null") (literal "/dev/tty") (subpath "/dev/fd"))` + "\n", nil
-}
-
-// quoteSBPL returns path as a quoted Sandbox profile string. The profile
-// language recognizes \" and \\ inside a quoted string, so those bytes are
-// escaped; a control character is rejected because it would break the profile
-// line, and a relative path is rejected because the profile is a policy. Every
-// other byte is literal, including spaces and non-ASCII path components.
-func quoteSBPL(path string) (string, error) {
-	if !filepath.IsAbs(path) {
-		return "", errors.New("runner: scratch path is not absolute")
-	}
-	var quoted strings.Builder
-	quoted.WriteByte('"')
-	for _, r := range path {
-		switch {
-		case r == '"' || r == '\\':
-			quoted.WriteByte('\\')
-			quoted.WriteRune(r)
-		case unicode.IsControl(r):
-			return "", errors.New("runner: scratch path contains a control character")
-		default:
-			quoted.WriteRune(r)
-		}
-	}
-	quoted.WriteByte('"')
-	return quoted.String(), nil
 }
 
 // env is the whole environment a tool sees. Proxy variables are absent unless

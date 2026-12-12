@@ -74,9 +74,6 @@ RUSTSCAN_VERSION=2.4.1
 RUSTSCAN_ZIP_SHA256=f3a4365d939e3b81f25ba8c37852ce9ac9e938c3cc882c5b3e6fff6152c740be
 RUSTSCAN_BIN_SHA256=8a507fbd1821746ce747dcce6c2c4cfa0c6aff9c4d1095967a4c2707db6d1b41
 RUSTSCAN_URL="https://github.com/RustScan/RustScan/releases/download/${RUSTSCAN_VERSION}/x86_64-linux-rustscan.tar.gz.zip"
-RUSTSCAN_MACOS_ZIP_SHA256=fe31399b51c052279ac30038fb825947ed43dd81960ea3c97d4f201129e8553a
-RUSTSCAN_MACOS_BIN_SHA256=43593af744081e164f4c6ef62bf0910306e1c23ef47833ee4f2fed13c6243b02
-RUSTSCAN_MACOS_URL="https://github.com/RustScan/RustScan/releases/download/${RUSTSCAN_VERSION}/x86_64-macos-rustscan.tar.gz.zip"
 
 # name | provider | command names (comma separated)
 TOOL_SPECS=(
@@ -101,12 +98,6 @@ TOOL_SPECS=(
 warn() { printf 'warning: %s\n' "$*" >&2; }
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
-
-case "$(uname -s)" in
-  Darwin) PKG_MGR=brew ;;
-  Linux)  PKG_MGR=dnf ;;
-  *)      PKG_MGR="" ;;
-esac
 
 # The pipx tools need a modern interpreter. Prefer an explicit override, then
 # the newest python3 the operator's PATH resolves; the version check keeps a
@@ -222,12 +213,7 @@ ensure_local_dirs() {
 report_prereqs() {
   local p detail status path
   local missing=0
-  local prereqs="go pipx python3 ruby gem curl unzip tar perl smbclient git sudo cargo"
-  if [ "$PKG_MGR" = "brew" ]; then
-    prereqs="$prereqs brew"
-  else
-    prereqs="$prereqs dnf"
-  fi
+  local prereqs="go pipx python3 ruby gem curl unzip tar perl smbclient git sudo cargo dnf"
   printf 'PREREQUISITES\n'
   printf '%-14s %-9s %s\n' "TOOL" "STATUS" "DETAIL"
   printf '%-14s %-9s %s\n' "----" "------" "------"
@@ -241,7 +227,6 @@ report_prereqs() {
       perl|smbclient) detail="enum4linux runtime" ;;
       git) detail="NetExec source" ;;
       sudo|dnf) detail="distro packages" ;;
-      brew) detail="brew packages" ;;
       cargo) detail="rustscan fallback (optional)" ;;
       *) detail="" ;;
     esac
@@ -306,20 +291,7 @@ report_tools() { # strict: 1 = --check, 0 = install summary
       fi
     else
       status="missing"
-      case "$provider" in
-        dnf:*)
-          if [ "$PKG_MGR" = "brew" ]; then
-            case "$name" in
-              john) detail="brew:john-jumbo" ;;
-              redis-cli) detail="brew:redis (or valkey)" ;;
-              *) detail="brew:${provider#dnf:}" ;;
-            esac
-          else
-            detail="$provider"
-          fi
-          ;;
-        *) detail="$provider" ;;
-      esac
+      detail="$provider"
       if [ "$name" = "rustscan" ]; then
         status="missing*"
         missing_optional=1
@@ -388,84 +360,6 @@ link_redis_cli() {
 }
 
 install_base_packages() {
-  if [ "$PKG_MGR" = "brew" ]; then
-    if ! have brew; then
-      warn "brew not found; skipping brew packages"
-      return 1
-    fi
-    # formula:command pairs. `john-jumbo` provides `john`; `samba` is keg-only,
-    # so its command is linked below when needed.
-    local specs=(
-      "hydra:hydra"
-      "hashcat:hashcat"
-      "john-jumbo:john"
-      "gobuster:gobuster"
-      "nuclei:nuclei"
-      "redis:redis-cli"
-      "ruby:ruby"
-      "samba:smbclient"
-      "perl:perl"
-    )
-    local failed=()
-    local spec formula cmd
-    for spec in "${specs[@]}"; do
-      formula=${spec%%:*}
-      cmd=${spec#*:}
-      if [ "$formula" = "ruby" ]; then
-        if have ruby && have gem; then
-          continue
-        fi
-      elif [ "$formula" = "john-jumbo" ]; then
-        # A plain `john` from another source lacks the jumbo formats the
-        # credential instrument expects, so require the brew formula.
-        if brew list --versions john-jumbo >/dev/null 2>&1; then
-          continue
-        fi
-      elif [ "$formula" = "samba" ]; then
-        # samba is keg-only, so `have smbclient` stays false until the link
-        # below runs; check the formula instead of reinstalling it.
-        if brew list --versions samba >/dev/null 2>&1; then
-          continue
-        fi
-      elif have "$cmd"; then
-        continue
-      fi
-      printf 'brew: installing %s\n' "$formula"
-      if ! brew install "$formula"; then
-        warn "brew install $formula failed"
-        failed+=("$formula")
-      fi
-    done
-    # openldap and samba are keg-only under brew; expose the commands the
-    # installer and instruments expect without forcing a global link.
-    if ! have ldapsearch && have brew; then
-      local ldap_prefix
-      ldap_prefix=$(brew --prefix openldap 2>/dev/null || true)
-      if [ -n "$ldap_prefix" ] && [ -x "$ldap_prefix/bin/ldapsearch" ]; then
-        if [ -e "$LOCAL_BIN/ldapsearch" ] && [ ! -L "$LOCAL_BIN/ldapsearch" ]; then
-          warn "$LOCAL_BIN/ldapsearch exists and is not a symlink; leaving it"
-        else
-          ln -sfn "$ldap_prefix/bin/ldapsearch" "$LOCAL_BIN/ldapsearch"
-        fi
-      fi
-    fi
-    if ! have smbclient && have brew; then
-      local samba_prefix
-      samba_prefix=$(brew --prefix samba 2>/dev/null || true)
-      if [ -n "$samba_prefix" ] && [ -x "$samba_prefix/bin/smbclient" ]; then
-        if [ -e "$LOCAL_BIN/smbclient" ] && [ ! -L "$LOCAL_BIN/smbclient" ]; then
-          warn "$LOCAL_BIN/smbclient exists and is not a symlink; leaving it"
-        else
-          ln -sfn "$samba_prefix/bin/smbclient" "$LOCAL_BIN/smbclient"
-        fi
-      fi
-    fi
-    if [ "${#failed[@]}" -gt 0 ]; then
-      warn "brew packages failed: ${failed[*]}"
-      return 1
-    fi
-    return 0
-  fi
   if ! have dnf || ! have sudo; then
     warn "dnf/sudo not available; skipping distro packages"
     return 1
@@ -514,20 +408,6 @@ install_redis_cli() {
   if have valkey-cli; then
     link_redis_cli || return 1
     return 0
-  fi
-  if [ "$PKG_MGR" = "brew" ] && have brew; then
-    if brew install redis || brew install valkey; then
-      if have redis-cli; then
-        printf 'redis-cli: present (%s)\n' "$(command -v redis-cli)"
-        return 0
-      fi
-      if have valkey-cli; then
-        link_redis_cli || return 1
-        return 0
-      fi
-    fi
-    warn "redis-cli: brew install redis/valkey failed; install it manually"
-    return 1
   fi
   if ! have dnf || ! have sudo; then
     warn "redis-cli: dnf/sudo not available; install valkey or redis-cli manually"
@@ -593,7 +473,7 @@ ensure_pipx() {
   if have pipx; then
     return 0
   fi
-  if [ "$PKG_MGR" != "brew" ] && dnf_has_pkg pipx; then
+  if dnf_has_pkg pipx; then
     dnf_install pipx || true
     if have pipx; then
       return 0
@@ -934,15 +814,6 @@ install_rustscan() {
     printf 'rustscan: present (%s)\n' "$(command -v rustscan)"
     return 0
   fi
-  if [ "$PKG_MGR" = "brew" ] && have brew; then
-    if brew install rustscan; then
-      if have rustscan; then
-        printf 'rustscan: installed (%s)\n' "$(command -v rustscan)"
-        return 0
-      fi
-    fi
-    warn "rustscan: brew install failed; trying cargo"
-  fi
   if dnf_has_pkg rustscan; then
     if dnf_install rustscan; then
       if have rustscan; then
@@ -968,33 +839,6 @@ install_rustscan() {
             && tar -xzf "$dir/x86_64-linux-rustscan.tar.gz" -C "$dir" \
             && verify_sha256 "$dir/rustscan" "$RUSTSCAN_BIN_SHA256" "rustscan binary"; then
           if install -m 0755 "$dir/rustscan" "$LOCAL_BIN/rustscan" && have rustscan; then
-            printf 'rustscan: installed (%s)\n' "$(command -v rustscan)"
-            return 0
-          fi
-          warn "rustscan: install failed"
-        else
-          warn "rustscan: release download or verification failed"
-        fi
-      fi
-    else
-      warn "rustscan: cannot create staging directory; trying cargo"
-    fi
-  fi
-  if [ "$(uname -s)" = "Darwin" ] && [ "$(uname -m)" = "x86_64" ] && have curl && have unzip && have tar; then
-    if make_stage; then
-      local mdir="$STAGE_DIR/rustscan-macos"
-      local mzip="$STAGE_DIR/rustscan-macos.zip"
-      if ! mkdir -p "$mdir"; then
-        warn "rustscan: cannot create staging directory; trying cargo"
-      else
-        printf 'rustscan: downloading %s (x86_64-macos release)\n' "$RUSTSCAN_VERSION"
-        if curl -fsSL --proto '=https' --retry 3 --connect-timeout 15 --max-time 300 \
-            -o "$mzip" "$RUSTSCAN_MACOS_URL" \
-            && verify_sha256 "$mzip" "$RUSTSCAN_MACOS_ZIP_SHA256" "rustscan release" \
-            && unzip -q -o "$mzip" -d "$mdir" \
-            && tar -xzf "$mdir/x86_64-macos-rustscan.tar.gz" -C "$mdir" \
-            && verify_sha256 "$mdir/rustscan" "$RUSTSCAN_MACOS_BIN_SHA256" "rustscan binary"; then
-          if install -m 0755 "$mdir/rustscan" "$LOCAL_BIN/rustscan" && have rustscan; then
             printf 'rustscan: installed (%s)\n' "$(command -v rustscan)"
             return 0
           fi

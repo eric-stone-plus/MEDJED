@@ -32,29 +32,6 @@ jobs:
           ./bin/medjed deepdive templates
           ./bin/medjed proxy --help
 
-  macos:
-    # Informational: this job cannot fail the workflow run.
-    runs-on: macos-15-intel
-    continue-on-error: true
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: kernel/go.mod
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: check
-        run: make check
-      - name: build
-        run: make build
-      - name: smoke
-        run: |
-          ./bin/medjed version
-          ./bin/medjed --help
-          ./bin/medjed deepdive templates
-          ./bin/medjed proxy --help
-
   hygiene:
     runs-on: ubuntu-latest
     steps:

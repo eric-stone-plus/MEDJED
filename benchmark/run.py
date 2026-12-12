@@ -160,7 +160,7 @@ def compose_command(provider, compose_file, args):
 
 
 def ensure_backend():
-    if sys.platform == "darwin":
+    if sys.platform != "linux":
         raise LabError(
             "the benchmark lab requires a Linux host: it uses rootful Podman, "
             "nftables and systemd, none of which this host provides. Run it on a "

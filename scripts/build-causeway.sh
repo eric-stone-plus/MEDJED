@@ -13,11 +13,6 @@ script_dir=$(dirname "${BASH_SOURCE[0]}")
 root=$(realpath "$script_dir/..")
 out="${1:-$root/bin/causeway}"
 
-if [ "$(uname -s)" = "Darwin" ]; then
-  echo "build-causeway: CAUSEWAY's dataplane is Linux-only (unsupported on this host)" >&2
-  exit 2
-fi
-
 if [ ! -f "$root/egress/Cargo.toml" ]; then
   echo "build-causeway: $root/egress/Cargo.toml is missing" >&2
   exit 1
