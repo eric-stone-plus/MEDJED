@@ -37,6 +37,20 @@ Notable changes to this public repository. The format follows [Keep a Changelog]
 
 ### Fixed
 
+- **Installer write surface.** `scripts/install-tools.sh` left two visible
+  directories in the home directory. Go's checksum-database cache follows
+  `GOPATH`, which was not pinned; the installer now pins it under
+  `~/.local/share/go` beside the module and build caches, and takes `GOENV`
+  from the path Go reports instead of a hard-coded one. nuclei installs the
+  collection it keeps for itself under `~/nuclei-templates` on a first run and
+  rewrites that directory whenever the collection is missing or outdated; the
+  installer now points that root at a directory beside the nuclei
+  configuration. The instruments are not affected, because every nuclei
+  manifest passes `-t` and names the pinned tree, which is never used as the
+  nuclei root. A root the operator chose is left alone. `--check` prints a
+  note when the root is not where the installer puts it or a collection
+  installed earlier is left behind; that configuration entry is the one write
+  outside `~/.local`, and the script's header and usage text say so.
 - **Installer exit code.** `scripts/install-tools.sh --check` printed "all
   tools present" and exited 0 while `smbclient` was missing, and an install
   run ended with `install complete` after a base package had failed. The exit

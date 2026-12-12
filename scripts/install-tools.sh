@@ -6,9 +6,11 @@
 #   scripts/install-tools.sh --check   # report only; exit 1 if a tool is missing
 #   scripts/install-tools.sh           # install what is missing
 #
-# System packages go through `sudo dnf` on Fedora. Every
-# other write stays under ~/.local or ~/.local/share. The script never starts
-# Causeway, scans a target, or reads credentials.
+# System packages go through `sudo dnf` on Fedora. Every other write stays
+# under ~/.local or ~/.local/share, apart from one entry in the nuclei
+# configuration, which moves the templates nuclei keeps for itself out of the
+# home directory. The script never starts Causeway, scans a target, or reads
+# credentials.
 #
 # Pinned upstream sources (verified 2026-12-10):
 #   enum4linux master commit 0a5b7d48a97bbda648aaf7ace47a9e4f736ef8d7
@@ -42,6 +44,9 @@ export GEM_SPEC_CACHE="$HOME/.local/share/gem/specs"
 export GOMODCACHE="$HOME/.local/share/go/pkg/mod"
 export GOCACHE="$HOME/.local/share/go/cache"
 export GOTMPDIR="$HOME/.local/share/go/tmp"
+# The checksum-database cache follows GOPATH, not GOMODCACHE. Without this a
+# host that has no GOPATH set gets ~/go beside these directories.
+export GOPATH="$HOME/.local/share/go"
 export CARGO_HOME="$HOME/.local/share/cargo"
 
 umask 022
@@ -139,8 +144,10 @@ usage() {
     '  --help          show this help' \
     '' \
     'System packages use sudo dnf on Fedora. User-space' \
-    'writes stay under ~/.local and ~/.local/share. The script never starts' \
-    'Causeway, scans, or reads credentials.'
+    'writes stay under ~/.local and ~/.local/share, apart from one entry in' \
+    'the nuclei configuration, which moves the templates nuclei keeps for' \
+    'itself out of the home directory. The script never starts Causeway,' \
+    'scans, or reads credentials.'
 }
 
 cleanup() {
@@ -345,6 +352,25 @@ report_notes() {
       printf 'note: enum4linux needs smbclient; install the samba-client package.\n'
     fi
   fi
+  if have nuclei && nuclei_templates_present; then
+    read_nuclei_root "$(nuclei_config_file)"
+    case "$NUCLEI_ROOT" in
+      "$(nuclei_own_root)")
+        if [ -d "$HOME/nuclei-templates" ]; then
+          printf 'note: %s is no longer the nuclei template root; it can be removed.\n' "$HOME/nuclei-templates"
+        fi
+        ;;
+      "$NUCLEI_TEMPLATES_DIR")
+        printf 'note: %s is the nuclei template root and nuclei rewrites its root; the installer moves it on its next run.\n' "$NUCLEI_TEMPLATES_DIR"
+        ;;
+      "")
+        printf 'note: nuclei has no readable template configuration; it installs its own collection in %s on first run until the installer moves that root.\n' "$HOME/nuclei-templates"
+        ;;
+      *)
+        printf 'note: the nuclei default template root is %s; the instruments pass -t explicitly.\n' "$NUCLEI_ROOT"
+        ;;
+    esac
+  fi
 }
 
 link_redis_cli() {
@@ -452,11 +478,12 @@ install_go_tools() {
   fi
   printf 'kerbrute: go install github.com/ropnop/kerbrute@latest\n'
   # XDG_CONFIG_HOME is scoped to this command so Go's telemetry counters land
-  # under ~/.local/share; GOENV keeps the operator's ~/.config/go/env settings.
+  # under ~/.local/share. GOENV stays on the operator's own go env file, at the
+  # path Go reports, so their settings are not lost behind the redirect.
   if ! GOBIN="$LOCAL_BIN" \
       GOPROXY="${GOPROXY:-https://goproxy.cn,direct}" \
       GOTOOLCHAIN=local \
-      GOENV="${GOENV:-$HOME/.config/go/env}" \
+      GOENV="${GOENV:-$(go env GOENV)}" \
       XDG_CONFIG_HOME="$LOCAL_SHARE/config" \
       go install github.com/ropnop/kerbrute@latest; then
     warn "go install kerbrute failed"
@@ -762,9 +789,107 @@ install_h2csmuggler() {
   printf 'h2csmuggler: installed (%s)\n' "$(command -v h2csmuggler)"
 }
 
+# nuclei keeps the collection it installs for itself in the root its own
+# configuration names: ~/nuclei-templates on a first run, and it installs or
+# rewrites the collection there whenever the directory is missing or its
+# version is unknown. -t only selects what a run loads, so no MEDJED action
+# depends on the setting: every nuclei manifest passes -t and names the pinned
+# tree. The installer points that root at a directory beside the configuration,
+# out of the home directory. The pinned tree is never named there, because
+# nuclei would rewrite it. A root the operator chose for themselves is left
+# alone.
+nuclei_config_file() {
+  printf '%s/nuclei/.templates-config.json\n' "${XDG_CONFIG_HOME:-$HOME/.config}"
+}
+
+nuclei_own_root() {
+  printf '%s/nuclei-templates\n' "$(dirname "$(nuclei_config_file)")"
+}
+
+# Sets NUCLEI_ROOT to the template root the configuration names, or to the
+# empty string when there is no configuration to read.
+read_nuclei_root() {
+  NUCLEI_ROOT=""
+  [ -f "$1" ] || return 0
+  python_ok || return 0
+  NUCLEI_ROOT=$("$PYTHON_BIN" -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("nuclei-templates-directory", ""))' "$1" 2>/dev/null) || NUCLEI_ROOT=""
+}
+
+relocate_nuclei_root() {
+  local file own old dir
+  file=$(nuclei_config_file)
+  own=$(nuclei_own_root)
+  read_nuclei_root "$file"
+  old=$NUCLEI_ROOT
+  if [ "$old" = "$own" ]; then
+    printf 'nuclei templates: nuclei keeps its own collection in %s\n' "$own"
+    return 0
+  fi
+  # An empty root means no configuration exists yet. The home directory is
+  # what nuclei writes for itself on first run. Anything else was chosen by
+  # the operator, except the pinned tree, which nuclei would rewrite.
+  if [ "$old" = "$NUCLEI_TEMPLATES_DIR" ]; then
+    warn "nuclei templates: $old is the nuclei root, which nuclei rewrites; moving it"
+  elif [ -n "$old" ] && [ "$old" != "$HOME/nuclei-templates" ]; then
+    printf 'nuclei templates: nuclei keeps its own root at %s; left alone\n' "$old"
+    return 0
+  fi
+  if ! python_ok; then
+    warn "nuclei templates: no Python 3.11+ to move the nuclei root to $own"
+    return 1
+  fi
+  dir=$(dirname "$file")
+  if [ ! -d "$dir" ]; then
+    # The leaf is created alone so its mode is not left to umask; mkdir -p
+    # only makes the parent.
+    if ! mkdir -p "$(dirname "$dir")" || ! mkdir -m 0700 "$dir"; then
+      warn "nuclei templates: cannot create $dir"
+      return 1
+    fi
+  fi
+  if ! "$PYTHON_BIN" -I - "$file" "$own" <<'PY'
+import json, os, sys
+
+path, root = sys.argv[1], sys.argv[2]
+config = {}
+if os.path.exists(path):
+    try:
+        with open(path) as handle:
+            config = json.load(handle)
+    except ValueError:
+        # nuclei replaces a file it cannot read with its defaults on the next
+        # run, so nothing is lost by starting from an empty one here.
+        config = {}
+if not isinstance(config, dict):
+    config = {}
+config["nuclei-templates-directory"] = root
+# The custom-template directories follow the root, and nuclei rewrites them
+# the next time it saves the file.
+for key in ("custom-s3-templates-directory", "custom-github-templates-directory",
+            "custom-gitlab-templates-directory", "custom-azure-templates-directory"):
+    config.pop(key, None)
+staged = path + ".tmp"
+with open(staged, "w") as handle:
+    json.dump(config, handle, separators=(",", ":"))
+os.chmod(staged, 0o600)
+os.replace(staged, path)
+PY
+  then
+    warn "nuclei templates: cannot write $file"
+    return 1
+  fi
+  # A collection nuclei installed under its old root stays where it is;
+  # removing it is the operator's call.
+  if [ -d "$old" ]; then
+    printf 'nuclei templates: %s is no longer the nuclei root; it can be removed\n' "$old"
+  fi
+  printf 'nuclei templates: nuclei keeps its own collection in %s (%s)\n' "$own" "$file"
+}
+
 install_nuclei_templates() {
   if nuclei_templates_present; then
     printf 'nuclei templates: present (%s)\n' "$NUCLEI_TEMPLATES_DIR"
+    relocate_nuclei_root || true
     return 0
   fi
   if ! have curl || ! have unzip || ! have sudo; then
@@ -807,6 +932,7 @@ install_nuclei_templates() {
     return 1
   fi
   printf 'nuclei templates: installed (%s)\n' "$NUCLEI_TEMPLATES_DIR"
+  relocate_nuclei_root || true
 }
 
 install_rustscan() {
