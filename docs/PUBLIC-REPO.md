@@ -99,3 +99,6 @@ The original run was on Fedora Linux with bubblewrap. The macOS adaptation was
 verified on macOS 15.8.3 x86_64: `make check` and `make landing` pass with
 `sandbox-exec` as the runner backend, and `make egress` refuses because
 CAUSEWAY's data plane is Linux-only.
+
+macOS is a transitional platform and is planned for removal; the macOS record
+above is kept for audit history and is not a commitment to future parity.

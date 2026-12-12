@@ -18,6 +18,8 @@
 
 medjed is a governed action toolkit for authorized security testing. It puts one Go kernel between the caller's intent and every tool process: the kernel checks the rules of engagement, renders argv from typed instrument manifests, runs the action under bubblewrap on Linux or `sandbox-exec` on macOS (or records an explicit unsandboxed run), and appends the decision and result to a hash-chained ledger. Four stdlib-only Python engines cover breadth recon, credential planning, local intel, and a deterministic deep-dive; a recording proxy and a vendored egress data plane carry and witness network traffic. The host session owns the loop; medjed supplies governed actions, not an agent runtime.
 
+**Platform policy.** Linux is the primary platform. macOS support is transitional, best-effort, and planned for removal; do not treat macOS parity as a release requirement.
+
 > **Authorized use only.** medjed is an offensive-security toolkit. Use it only against systems you own or have explicit written authorization to test. Unauthorized scanning, exploitation, or access is illegal in most jurisdictions and can carry criminal liability. The scope gate is a safety mechanism, not a license: an in-scope target, a green `medjed doctor` report, and an enabled RoE class are not authorization. The shipped `roe/range.json` is deliberately wide for the disposable lab and an authorized range; review it before use.
 
 ## What this is
@@ -79,7 +81,7 @@ The public documentation files named under [Documentation](#documentation) sit a
 
 ## Install and quick start
 
-Requirements: Go 1.26+, Python 3.11+, and Linux (bubblewrap) or macOS 13 or newer (`sandbox-exec`) for sandboxed execution; the macOS backend is verified on 15.8.3 x86_64. Building the vendored Causeway binary (`make egress`, and `make install` on Linux) additionally needs a Rust toolchain (1.89 or newer) and a Linux host; on macOS `make install` skips Causeway. `make build` builds the kernel; `make install` also installs the Python packages, rules, instruments, corpus, and RoE under `$PREFIX/share/medjed`, and on Linux installs `causeway` into `$PREFIX/bin`.
+Requirements: Go 1.26+, Python 3.11+, and Linux (bubblewrap) for sandboxed execution. macOS 13 or newer (`sandbox-exec`) remains a transitional, best-effort path and is planned for removal; it is verified only on 15.8.3 x86_64 and is not a release requirement. Building the vendored Causeway binary (`make egress`, and `make install` on Linux) additionally needs a Rust toolchain (1.89 or newer) and a Linux host; on macOS `make install` skips Causeway. `make build` builds the kernel; `make install` also installs the Python packages, rules, instruments, corpus, and RoE under `$PREFIX/share/medjed`, and on Linux installs `causeway` into `$PREFIX/bin`.
 
 ```sh
 git clone https://github.com/eric-stone-plus/MEDJED.git

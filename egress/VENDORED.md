@@ -53,7 +53,7 @@ make egress
 # equivalently
 CAUSEWAY_GIT_COMMIT=fde6203dabb74437a9cb2ef5f1141e515b53f90c \
 CAUSEWAY_GIT_BRANCH=main CAUSEWAY_GIT_DIRTY=false \
-cargo build --release --offline --manifest-path egress/Cargo.toml
+cargo build --release --locked --offline --manifest-path egress/Cargo.toml
 ```
 
 `make egress` writes the result to `bin/causeway`; pass a path as the first

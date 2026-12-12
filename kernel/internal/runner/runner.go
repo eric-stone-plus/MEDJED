@@ -16,7 +16,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
-	"strings"
 	"time"
 )
 
@@ -288,12 +287,19 @@ func darwinProfile(scratch string) (string, error) {
 }
 
 // quoteSBPL returns path as a quoted Sandbox profile string. The profile
-// language only recognizes \" and \\ inside a quoted string, so a path that
-// contains any other byte requiring an escape is rejected rather than
-// rewritten.
+// language only recognizes \" and \\ inside a quoted string, and the scratch
+// path is interpolated into a security policy, so only an absolute path made
+// of the characters every temporary directory uses is accepted.
 func quoteSBPL(path string) (string, error) {
-	if strings.ContainsAny(path, "\"\\\n\r") {
-		return "", errors.New("runner: scratch path cannot be quoted in a sandbox profile")
+	if !filepath.IsAbs(path) {
+		return "", errors.New("runner: scratch path is not absolute")
+	}
+	for _, r := range path {
+		if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' ||
+			r == '/' || r == '.' || r == '_' || r == '-' {
+			continue
+		}
+		return "", errors.New("runner: scratch path contains a character that cannot be quoted in a sandbox profile")
 	}
 	return `"` + path + `"`, nil
 }

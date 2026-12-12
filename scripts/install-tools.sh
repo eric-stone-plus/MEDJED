@@ -425,14 +425,22 @@ install_base_packages() {
       local ldap_prefix
       ldap_prefix=$(brew --prefix openldap 2>/dev/null || true)
       if [ -n "$ldap_prefix" ] && [ -x "$ldap_prefix/bin/ldapsearch" ]; then
-        ln -sfn "$ldap_prefix/bin/ldapsearch" "$LOCAL_BIN/ldapsearch"
+        if [ -e "$LOCAL_BIN/ldapsearch" ] && [ ! -L "$LOCAL_BIN/ldapsearch" ]; then
+          warn "$LOCAL_BIN/ldapsearch exists and is not a symlink; leaving it"
+        else
+          ln -sfn "$ldap_prefix/bin/ldapsearch" "$LOCAL_BIN/ldapsearch"
+        fi
       fi
     fi
     if ! have smbclient && have brew; then
       local samba_prefix
       samba_prefix=$(brew --prefix samba 2>/dev/null || true)
       if [ -n "$samba_prefix" ] && [ -x "$samba_prefix/bin/smbclient" ]; then
-        ln -sfn "$samba_prefix/bin/smbclient" "$LOCAL_BIN/smbclient"
+        if [ -e "$LOCAL_BIN/smbclient" ] && [ ! -L "$LOCAL_BIN/smbclient" ]; then
+          warn "$LOCAL_BIN/smbclient exists and is not a symlink; leaving it"
+        else
+          ln -sfn "$samba_prefix/bin/smbclient" "$LOCAL_BIN/smbclient"
+        fi
       fi
     fi
     if [ "${#failed[@]}" -gt 0 ]; then

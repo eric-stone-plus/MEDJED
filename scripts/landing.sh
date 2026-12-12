@@ -9,10 +9,13 @@ set -u
 ROOT=$(realpath "$(dirname "$0")/..")
 BIN=$ROOT/bin/medjed
 WORKBASE=${TMPDIR:-/tmp}
-WORK=$WORKBASE/medjed-landing
+[[ $WORKBASE = /* ]] || WORKBASE=$PWD/$WORKBASE
+WORK=$(mktemp -d "$WORKBASE/medjed-landing.XXXXXX") || {
+  echo "landing: cannot create a work directory under $WORKBASE" >&2
+  exit 1
+}
+trap 'rm -rf -- "$WORK"' EXIT
 FIX=$ROOT/scripts/landing
-rm -rf "$WORK"
-mkdir -p "$WORK"
 fail=0
 
 step() { printf '\n== %s ==\n' "$1"; }
