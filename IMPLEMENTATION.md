@@ -26,7 +26,7 @@ re-run the checks rather than trusting this table as a live status.
 | Typed action and instrument boundary | Shipped and tested | 63 manifests plus 4 built-ins load and validate; unknown params, unknown kinds, and duplicate names are refused |
 | Ledger, `.head`, and verify | Shipped and tested | Chain, head, truncation, rollback, and stale-head tests; `medjed ledger verify` in landing and every benchmark case |
 | Seal and verify | Shipped and tested | Byte, count, tail, engagement, head, and proxy-index checks; `seal` and `seal verify` in landing and every benchmark case |
-| Sandboxed runner | Shipped, limited | bwrap path exercised on Linux; macOS uses `sandbox-exec` write containment; result records `bwrap`, `sandbox-exec`, or `none`; truncation and timeout flags tested; no runtime isolation probe |
+| Sandboxed runner | Shipped, limited | bwrap path exercised on Linux; macOS, not a supported platform, gets `sandbox-exec` write containment; result records `bwrap`, `sandbox-exec`, or `none`; truncation and timeout flags tested; no runtime isolation probe |
 | Recording proxy | Shipped and tested | HTTP and CONNECT scope, name and CNAME judging, judged-IP dial, window cut-off, upstream refusal, redaction, WAL and index tests |
 | Recon engine | Shipped and tested | 48 rules, 30 parsers, six-beat loop; 272 tests (one integration test skips without `bin/medjed`; one obsolete pre-engine boundary test always skips) |
 | Spend engine | Shipped and tested | 9 rules, planner and lockout handling, HMAC-keyed state; 152 tests |

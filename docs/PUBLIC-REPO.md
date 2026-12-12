@@ -91,14 +91,9 @@ not carry its own release rationale.
   packages, the sandbox backend, the RoE profile, rule and instrument counts,
   corpus counts, state directories, the egress binary and socket, the proxy, and
   a warm-up gate/exec round trip) plus the 48-entry instrument tool matrix. On
-  the original Fedora host the matrix was 48/48; a fresh macOS host reports the
-  tools `scripts/install-tools.sh` has not installed yet as warnings, not
-  failures.
+  the original Fedora host the matrix was 48/48; a host where
+  `scripts/install-tools.sh` has not run reports the missing tools as warnings,
+  not failures.
 
-The original run was on Fedora Linux with bubblewrap. The macOS adaptation was
-verified on macOS 15.8.3 x86_64: `make check` and `make landing` pass with
-`sandbox-exec` as the runner backend, and `make egress` refuses because
-CAUSEWAY's data plane is Linux-only.
-
-macOS is a transitional platform and is planned for removal; the macOS record
-above is kept for audit history and is not a commitment to future parity.
+The verification run was on Fedora Linux with bubblewrap. Linux is the only
+supported platform: a build on another host is not a release requirement.

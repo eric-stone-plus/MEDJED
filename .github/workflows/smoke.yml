@@ -33,9 +33,14 @@ jobs:
           ./bin/medjed proxy --help
 
   macos:
+    # macOS is not a supported platform. This job records whether the
+    # sandbox-exec backend still builds and passes the suites; a regression
+    # confined to it must not block a Linux release, so it cannot fail the
+    # workflow run.
     # macos-15-intel is GitHub's last x86_64 macOS image (available until
     # August 2027); the runner backend on macOS is sandbox-exec.
     runs-on: macos-15-intel
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5

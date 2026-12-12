@@ -26,6 +26,6 @@ Never encode in a comment: a vendor or model identity, an operator or deployment
 
 This is the source repository, not a one-way export. Kernel, engine, rule, instrument, and documentation changes are reviewed here. The public tree ships code, reviewed data, and documentation; it does not ship external tool binaries, operator configuration, or engagement evidence.
 
-Linux is the primary platform. macOS support is transitional, best-effort, and planned for removal; a macOS-only regression must not block a Linux release.
+Linux is the only supported platform and the only release requirement; a regression confined to another platform must not block a Linux release.
 
 Original files are AGPL-3.0-or-later; see NOTICE.

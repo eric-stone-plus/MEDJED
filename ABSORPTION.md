@@ -36,8 +36,9 @@ The following were reviewed and deliberately **not** copied:
 - **Planner/worker topology.** That pattern belongs to the host. Medjed's job is
   to make each action governable and recorded.
 - **Tooling-container sandboxes.** A container built to hold tools is not a
-  hostile-code boundary. Medjed uses bubblewrap on Linux and `sandbox-exec` on
-  macOS, and records which sandbox actually ran.
+  hostile-code boundary. Medjed uses bubblewrap on Linux, with a `sandbox-exec`
+  fallback on the unsupported macOS host, and records which sandbox actually
+  ran.
 
 Public projects that informed the review include PentestGPT (grounded receipts
 and the "verify before exploit" rule), CAI and HexStrike (typed versus free-form

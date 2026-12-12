@@ -41,6 +41,15 @@ Notable changes to this public repository. The format follows [Keep a Changelog]
 
 ### Changed
 
+- **Linux is the only supported platform.** The README and the platform policy
+  in `AGENTS.md`, `SECURITY.md`, and `docs/PUBLIC-REPO.md` describe Linux only.
+  The macOS entries above record what the tree contains, not a support
+  commitment: `ARCHITECTURE.md`, `IMPLEMENTATION.md`, and `ABSORPTION.md` say
+  so where they describe the `sandbox-exec` fallback, and the `macos` job in
+  the `smoke` workflow cannot fail the workflow run. The README also states
+  what the kernel enforces and what it only records, documents the environment
+  variables that supply flag defaults, and carries a plain-language license
+  summary and an FAQ.
 - **Project page identity.** The page pairs the theme-aware Medjed mark with a
   tracked MEDJED wordmark and a gold rule; the obsolete
   `web/medjed-wordmark.svg` is removed, and `web/favicon.svg` is the Medjed
@@ -59,6 +68,11 @@ Notable changes to this public repository. The format follows [Keep a Changelog]
 
 ### Fixed
 
+- **Installer exit code.** `scripts/install-tools.sh --check` printed "all
+  tools present" and exited 0 while `smbclient` was missing, and an install
+  run ended with `install complete` after a base package had failed. The exit
+  code now follows the prerequisites the tools need as well as the provisioned
+  tools; `cargo`, a fallback for rustscan, is reported but not required.
 - **`smoke` hygiene job** could never pass: its own pattern line contained the
   archive name, the vendored PayloadsAllTheThings pages matched the home-path
   pattern, and a parser fixture matched an unanchored PEM pattern. The scan

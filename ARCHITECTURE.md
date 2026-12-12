@@ -164,10 +164,11 @@ On macOS, where bubblewrap does not exist, the runner falls back to
 `file-write*` everywhere except the scratch directory and `/dev`. Reads, process
 execution, network access, and `mach-lookup` (needed for TLS trust evaluation)
 stay available. That is write containment, not the namespace isolation
-bubblewrap provides: the process keeps the host PID and IPC view. The result
-records `sandbox: "sandbox-exec"` so a reader can tell the two apart, and an
-explicit internal bwrap request still fails on a host without bubblewrap rather
-than silently downgrading.
+bubblewrap provides: the process keeps the host PID and IPC view. macOS is
+not a supported platform; the fallback is kept in the tree without a support
+commitment. The result records `sandbox: "sandbox-exec"` so a reader can tell
+the two apart, and an explicit internal bwrap request still fails on a host
+without bubblewrap rather than silently downgrading.
 
 ## 8. Recording proxy
 

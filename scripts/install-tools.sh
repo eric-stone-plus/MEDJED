@@ -146,7 +146,7 @@ usage() {
     'usage: scripts/install-tools.sh [--check] [--help]' \
     '' \
     '  (no arguments)  install missing tools (Fedora dnf or macOS Homebrew)' \
-    '  --check         print tool status; exit 1 if any tool is missing' \
+    '  --check         report only; exit 1 if a tool or a prerequisite is missing' \
     '  --help          show this help' \
     '' \
     'System packages use sudo dnf on Fedora or brew on macOS. User-space' \
@@ -218,8 +218,12 @@ ensure_local_dirs() {
   mkdir -p "$LOCAL_BIN" "$LOCAL_SHARE"
 }
 
+# Prints the prerequisite table and returns non-zero when one the provisioned
+# tools need is missing, so that the exit code carries it. `cargo` is only a
+# fallback for rustscan and is reported, not required.
 report_prereqs() {
-  local p detail
+  local p detail status path
+  local missing=0
   local prereqs="go pipx python3 ruby gem curl unzip tar perl smbclient git sudo cargo"
   if [ "$PKG_MGR" = "brew" ]; then
     prereqs="$prereqs brew"
@@ -243,22 +247,25 @@ report_prereqs() {
       cargo) detail="rustscan fallback (optional)" ;;
       *) detail="" ;;
     esac
+    status="missing"
+    path=""
     if [ "$p" = "python3" ]; then
       # `have python3` is true for the 3.9 that macOS ships; the pipx tools
       # need 3.11+, so report the interpreter the script will actually use.
       if python_ok; then
-        printf '%-14s %-9s %s\n' "$p" "present" "$PYTHON_BIN"
-      else
-        printf '%-14s %-9s %s\n' "$p" "missing" "$detail"
+        status="present"
+        path=$PYTHON_BIN
       fi
-      continue
+    elif have "$p"; then
+      status="present"
+      path=$(command -v "$p")
     fi
-    if have "$p"; then
-      printf '%-14s %-9s %s\n' "$p" "present" "$(command -v "$p")"
-    else
-      printf '%-14s %-9s %s\n' "$p" "missing" "$detail"
+    printf '%-14s %-9s %s\n' "$p" "$status" "${path:-$detail}"
+    if [ "$status" = "missing" ] && [ "$p" != "cargo" ]; then
+      missing=$((missing + 1))
     fi
   done
+  [ "$missing" -eq 0 ]
 }
 
 report_tools() { # strict: 1 = --check, 0 = install summary
@@ -336,6 +343,18 @@ report_tools() { # strict: 1 = --check, 0 = install summary
   else
     [ "$missing_required" -eq 0 ]
   fi
+}
+
+# Prints the status tables and returns non-zero when a provisioned tool or a
+# prerequisite it needs is missing, so that the exit code says what the tables
+# say.
+report_status() { # strict: 1 = --check, 0 = install summary
+  local ok=0
+  report_prereqs || ok=1
+  printf '\n'
+  report_tools "$1" || ok=1
+  report_notes
+  return $ok
 }
 
 report_notes() {
@@ -1033,15 +1052,11 @@ main() {
   fi
 
   if [ "$check" -eq 1 ]; then
-    report_prereqs
-    printf '\n'
-    if report_tools 1; then
-      report_notes
+    if report_status 1; then
       printf '\nall tools present\n'
       exit 0
     fi
-    report_notes
-    printf '\nmissing tools; run %s to install them\n' "$0"
+    printf '\nmissing tools or prerequisites; run %s to install them\n' "$0"
     exit 1
   fi
 
@@ -1060,15 +1075,11 @@ main() {
   install_nuclei_templates || true
 
   printf '\nSUMMARY\n'
-  report_prereqs
-  printf '\n'
-  if report_tools 0; then
-    report_notes
+  if report_status 0; then
     printf '\ninstall complete\n'
     exit 0
   fi
-  report_notes
-  printf '\ninstall incomplete: required tools are still missing (see TOOLS)\n'
+  printf '\ninstall incomplete: a required tool or prerequisite is still missing (see TOOLS and PREREQUISITES)\n'
   exit 1
 }
 
